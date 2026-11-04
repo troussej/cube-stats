@@ -1,0 +1,23 @@
+<div class="border border-gray-700 rounded-md flex flex-col">
+    <div class="mb-2 flex justify-center">
+        {{title()}}
+    </div>
+
+
+    <div class="h-64 flex flex-row items-end gap-4 justify-evenly ">
+
+        @for( data of preparedData();track data){
+
+        <div class="flex flex-col-reverse h-64 w-12 gap-2  ">
+
+            <div class="bg-blue-500 rounded-t-lg w-12 flex justify-center items-center w-full self-stretch "
+                [style.height.%]="data.ratio">
+                {{data.value}}
+            </div>
+            <div>
+                <span class="text-sm flex justify-center">{{data.player}}</span>
+            </div>
+        </div>
+        }
+    </div>
+</div>

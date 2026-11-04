@@ -1,0 +1,18 @@
+<p-fieldset class="" [legend]="'Podium ' + year()">
+    <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-2">
+        <div>
+
+            <app-podium [title]="'Meilleur ELO final'" [podiumData]="bestEloPodium()"></app-podium>
+        </div>
+        <div>
+            <!-- Removed redundant title div as the title is now passed to the app-podium component -->
+            <app-podium [title]="'ELO maximum atteint'" [podiumData]="maxEloPodium()"></app-podium>
+        </div>
+        <div>
+            <app-podium [title]="'Meilleure progression'" [podiumData]="eloGapPodium()"></app-podium>
+        </div>
+        <div>
+            <app-podium [title]="'Meilleur gain en un draft'" [podiumData]="bestChangePodium()"></app-podium>
+        </div>
+    </div>
+</p-fieldset>

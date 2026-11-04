@@ -2,6 +2,7 @@ import { inject, Service, signal, WritableSignal } from "@angular/core";
 import { DraftPlayer, DraftSession, Game, PlayerEloChange } from "../model/model";
 import _ from "lodash";
 import { ConfigService } from "./config.service";
+import moment from "moment";
 
 const FAKE_GAME = new Game(0, '', '', 0, 0, new Date(), '');
 
@@ -40,6 +41,41 @@ export class PlayerService {
             .last()
             .value();
     }
+
+    public getMaxElo(player: string, cutoffDate: Date): PlayerEloChange | null {
+        return _.chain(this.playersElo())
+            .filter({ player })
+            .filter(pe => moment(pe.game.date).isAfter(cutoffDate))
+            .sortBy(pe => pe.elo)
+            .last()
+            .value();
+    }
+
+    public getMinElo(player: string, cutoffDate: Date): PlayerEloChange | null {
+        return _.chain(this.playersElo())
+            .filter({ player })
+            .filter(pe => moment(pe.game.date).isAfter(cutoffDate))
+            .sortBy(pe => pe.elo)
+            .first()
+            .value();
+    }
+
+    public getEloGap(player: string, cutoffDate: Date): number {
+        const maxElo = this.getMaxElo(player, cutoffDate)?.elo ?? this.config.defaultElo;
+        const latestElo = this.getMinElo(player, cutoffDate)?.elo ?? this.config.defaultElo;
+        return maxElo - latestElo;
+    }
+
+    public getBestChange(player: string, cutoffDate: Date): PlayerEloChange {
+
+        return _.chain(this.playersElo())
+            .filter({ player })
+            .filter(pe => moment(pe.game.date).isAfter(cutoffDate))
+            .sortBy(pe => pe.elo - pe.oldElo)
+            .last()
+            .value();
+    }
+
 
     public calculateElo(player1: string, player2: string, score1: number, score2: number, date: Date): [number, number] {
         console.log(`Calculating Elo for ${player1} vs ${player2} with scores ${score1}-${score2} on ${date.toISOString()}`);
