@@ -22,7 +22,7 @@
                         </td>
                         <td class="whitespace-nowrap">{{ player.result()}}</td>
                         <td><app-elo-change
-                                [elo]="playerService.totalEloChange(player, draftSession())"></app-elo-change></td>
+                                [elo]="playerService.totalEloChange(player.name, draftSession())"></app-elo-change></td>
                     </tr>
                 </ng-template>
             </p-table>

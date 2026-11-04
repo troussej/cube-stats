@@ -1,5 +1,5 @@
 <p-fieldset class="" [legend]="'Podium ' + year()">
-    <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-2">
+    <div class="grid sm:grid-cols-2 md:grid-cols-5 gap-2">
         <div>
 
             <app-podium [title]="'Meilleur ELO final'" [podiumData]="bestEloPodium()"></app-podium>
@@ -12,7 +12,10 @@
             <app-podium [title]="'Meilleure progression'" [podiumData]="eloGapPodium()"></app-podium>
         </div>
         <div>
-            <app-podium [title]="'Meilleur gain en un draft'" [podiumData]="bestChangePodium()"></app-podium>
+            <app-podium [title]="'Meilleur gain en un draft'" [podiumData]="bestChangeOneDraftPodium()"></app-podium>
+        </div>
+        <div>
+            <app-podium [title]="'Meilleur gain en une partie'" [podiumData]="bestChangeOneGamePodium()"></app-podium>
         </div>
     </div>
 </p-fieldset>

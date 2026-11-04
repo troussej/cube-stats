@@ -1,6 +1,6 @@
 import { inject, Service, signal, WritableSignal } from "@angular/core";
 import { DraftPlayer, DraftSession, Game, PlayerEloChange } from "../model/model";
-import _ from "lodash";
+import _, { String } from "lodash";
 import { ConfigService } from "./config.service";
 import moment from "moment";
 
@@ -66,12 +66,30 @@ export class PlayerService {
         return maxElo - latestElo;
     }
 
-    public getBestChange(player: string, cutoffDate: Date): PlayerEloChange {
+    public getBestChangeOneGame(player: string, cutoffDate: Date): PlayerEloChange {
 
         return _.chain(this.playersElo())
             .filter({ player })
             .filter(pe => moment(pe.game.date).isAfter(cutoffDate))
             .sortBy(pe => pe.elo - pe.oldElo)
+            .last()
+            .value();
+    }
+
+    public getBestChangeOneDraft(player: string, cutoffDate: Date): number {
+
+        return _.chain(this.playersElo())
+            .filter({ player })
+            .filter(pe => moment(pe.game.date).isAfter(cutoffDate))
+            .groupBy(pe => pe.game.draftId)
+            .map((group, draftId) => {
+                const min = _.minBy(group, pe => pe.oldElo)?.oldElo;
+                const max = _.maxBy(group, pe => pe.elo)?.elo;
+                return (max ?? 0) - (min ?? 0);
+            })
+            .compact()
+            .sort()
+            //  .sortBy(pe => pe.elo - pe.oldElo)
             .last()
             .value();
     }
@@ -103,17 +121,17 @@ export class PlayerService {
         return [newElo1, newElo2];
     }
 
-    public totalEloChange(player: DraftPlayer, draftSession: DraftSession) {
+    public totalEloChange(player: string, draftSession: DraftSession) {
 
         const changes = _.chain(draftSession.games)
-            .filter(game => game.player1 === player.name || game.player2 === player.name)
-            .map(game => game.player1 === player.name ?
+            .filter(game => game.player1 === player || game.player2 === player)
+            .map(game => game.player1 === player ?
                 { eloChange: game.eloChange1, round: game.round } : { eloChange: game.eloChange2, round: game.round })
 
             .value();
 
         const before = _.minBy(changes, 'round')?.eloChange?.oldElo ?? 0;
         const after = _.maxBy(changes, 'round')?.eloChange?.elo ?? 0;
-        return new PlayerEloChange(player.name, after, before, FAKE_GAME);
+        return new PlayerEloChange(player, after, before, FAKE_GAME);
     }
 }
