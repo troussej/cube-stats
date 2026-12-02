@@ -139,4 +139,22 @@ export class YearRecap {
       .value();
   });
 
+  public maxDraftAttendancePodium = computed<PodiumData[]>(() => {
+    const startYear = moment().year(this.year()).startOf('year');
+    const endYear = moment().year(this.year()).endOf('year');
+
+    const draftsInYear = _.filter(this.draftsService.drafts(), draft =>
+      moment(draft.date).isBetween(startYear, endYear, null, '[]')
+    );
+
+    return _.chain(draftsInYear)
+      .flatMap(draft => draft.players.map(p => p.name))
+      .countBy()
+      .map((count, player) => ({ player, count }))
+      .orderBy(['count'], ['desc'])
+      .take(this.podiumSize)
+      .map(({ player, count }, index) => new PodiumData(player, index + 1, count))
+      .value();
+  });
+
 }

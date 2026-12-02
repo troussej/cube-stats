@@ -17,7 +17,7 @@
             <div class="text-gray-600">Parties</div>
         </div>
     </div>
-    <div class="grid sm:grid-cols-2 md:grid-cols-5 gap-2">
+    <div class="grid sm:grid-cols-2 md:grid-cols-6 gap-2">
         <div>
 
             <app-podium [title]="'Meilleur ELO final'" [podiumData]="bestEloPodium()"></app-podium>
@@ -34,6 +34,9 @@
         </div>
         <div>
             <app-podium [title]="'Meilleur gain en une partie'" [podiumData]="bestChangeOneGamePodium()"></app-podium>
+        </div>
+        <div>
+            <app-podium [title]="'Participations'" [podiumData]="maxDraftAttendancePodium()"></app-podium>
         </div>
     </div>
 </p-fieldset>
