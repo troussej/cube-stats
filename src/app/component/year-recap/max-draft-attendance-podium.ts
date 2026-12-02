@@ -30,13 +30,7 @@ export class MaxDraftAttendancePodium {
       moment(draft.date).isBetween(startYear, endYear, null, '[]')
     );
 
-    const activePlayers = new Set(
-      _.chain(this.playersService.players())
-        .map(player => ({ player, lastElo: this.playersService.getLatestElo(player) }))
-        .filter(data => moment(data.lastElo?.game.date).isAfter(cutoffDate))
-        .map(data => data.player)
-        .value()
-    );
+    const activePlayers = new Set(this.playersService.playersActifs(cutoffDate.toDate(), endYear.toDate()));
 
     return _.chain(draftsInYear)
       .flatMap(draft => draft.players.map(p => p.name))

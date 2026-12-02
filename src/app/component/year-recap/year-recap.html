@@ -1,12 +1,12 @@
 <p-fieldset class="" [legend]="'Stats ' + year()" toggleable="true">
-    <div class="flex justify-left gap-4 m-2 text-sm">
-        <label for="switch">Actifs dans les {{config.nbMoisActif}} derniers mois</label>
-        <p-toggleswitch [(ngModel)]="actif" [size]="'small'" [className]="'p-toggleswitch-sm'"></p-toggleswitch>
-    </div>
     <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-2 mb-4 pb-4 border-b">
         <div class="text-center">
             <div class="text-3xl font-bold">{{ yearStats().playerCount }}</div>
             <div class="text-gray-600">Joueur·euses</div>
+            <div class="flex justify-center gap-2 mt-2 text-xs">
+                <label for="switch">Actifs dans les {{config.nbMoisActif}} derniers mois</label>
+                <p-toggleswitch [(ngModel)]="actif" [size]="'small'" [className]="'p-toggleswitch-sm'"></p-toggleswitch>
+            </div>
         </div>
         <div class="text-center">
             <div class="text-3xl font-bold">{{ yearStats().draftCount }}</div>

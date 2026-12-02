@@ -24,8 +24,10 @@ export class BestChangeOneDraftPodium {
       ? moment().add(-1 * this.config.nbMoisActif, 'months')
       : startYear;
 
-    return _.chain(this.playersService.players())
-      .map(player => ({ player, elo: this.playersService.getBestChangeOneDraft(player, cutoffDate.toDate(), endYear.toDate()) }))
+    const activePlayers = this.playersService.playersActifs(cutoffDate.toDate(), endYear.toDate());
+
+    return _.chain(activePlayers)
+      .map(player => ({ player, elo: this.playersService.getBestChangeOneDraft(player, startYear.toDate(), endYear.toDate()) }))
       .filter(data => !_.isNil(data.elo))
       .orderBy(['elo'], ['desc'])
       .map(({ player, elo }, index) => new PodiumData(player, index + 1, elo!))

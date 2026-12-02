@@ -24,8 +24,10 @@ export class BestChangeOneGamePodium {
       ? moment().add(-1 * this.config.nbMoisActif, 'months')
       : startYear;
 
-    return _.chain(this.playersService.players())
-      .map(player => ({ player, bestChange: this.playersService.getBestChangeOneGame(player, cutoffDate.toDate(), endYear.toDate()) }))
+    const activePlayers = this.playersService.playersActifs(cutoffDate.toDate(), endYear.toDate());
+
+    return _.chain(activePlayers)
+      .map(player => ({ player, bestChange: this.playersService.getBestChangeOneGame(player, startYear.toDate(), endYear.toDate()) }))
       .filter(data => !_.isNil(data.bestChange))
       .map(data => ({ player: data.player, elo: data.bestChange?.elo - data.bestChange?.oldElo }))
       .orderBy(['elo'], ['desc'])

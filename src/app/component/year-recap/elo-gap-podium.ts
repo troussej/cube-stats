@@ -24,10 +24,10 @@ export class EloGapPodium {
       ? moment().add(-1 * this.config.nbMoisActif, 'months')
       : startYear;
 
-    return _.chain(this.playersService.players())
-      .map(player => ({ player, lastElo: this.playersService.getLatestElo(player) }))
-      .filter(data => moment(data.lastElo?.game.date).isAfter(cutoffDate))
-      .map(player => ({ player: player.player, elo: this.playersService.getEloGap(player.player, startYear.toDate(), endYear.toDate()) }))
+    const activePlayers = this.playersService.playersActifs(cutoffDate.toDate(), endYear.toDate());
+
+    return _.chain(activePlayers)
+      .map(player => ({ player, elo: this.playersService.getEloGap(player, startYear.toDate(), endYear.toDate()) }))
       .filter(data => !_.isNil(data.elo))
       .orderBy(['elo'], ['desc'])
       .map(({ player, elo }, index) => new PodiumData(player, index + 1, elo!))

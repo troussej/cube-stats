@@ -42,7 +42,9 @@ export class YearRecap {
   public yearStats = computed<{ playerCount: number; draftCount: number; gameCount: number; boosterCount: number }>(() => {
     const startYear = moment().year(this.year()).startOf('year');
     const endYear = moment().year(this.year()).endOf('year');
-    const cutoffDate = moment().add(-1 * this.config.nbMoisActif, 'months');
+    const cutoffDate = this.actif()
+      ? moment().add(-1 * this.config.nbMoisActif, 'months')
+      : startYear;
 
     const draftsInYear = _.filter(this.draftsService.drafts(), draft =>
       moment(draft.date).isBetween(startYear, endYear, null, '[]')
@@ -52,17 +54,7 @@ export class YearRecap {
       moment(game.date).isBetween(startYear, endYear, null, '[]')
     );
 
-    let playersInYear = _.chain(gamesInYear)
-      .flatMap(game => [game.player1, game.player2])
-      .uniq()
-      .value();
-
-    if (this.actif()) {
-      playersInYear = playersInYear.filter(player => {
-        const lastElo = this.playersService.getLatestElo(player);
-        return lastElo && moment(lastElo.game.date).isAfter(cutoffDate);
-      });
-    }
+    const playersInYear = this.playersService.playersActifs(cutoffDate.toDate(), endYear.toDate());
 
     const boosterCount = _.chain(draftsInYear)
       .map(draft => draft.players.length * 3)

@@ -24,9 +24,11 @@ export class MaxEloPodium {
       ? moment().add(-1 * this.config.nbMoisActif, 'months')
       : startYear;
 
-    return _.chain(this.playersService.players())
+    const activePlayers = this.playersService.playersActifs(cutoffDate.toDate(), endYear.toDate());
+
+    return _.chain(activePlayers)
       .map(player => ({ player, maxElo: this.playersService.getMaxElo(player, startYear.toDate(), endYear.toDate()) }))
-      .filter(data => moment(data.maxElo?.game.date).isAfter(cutoffDate))
+      .filter(data => !_.isNil(data.maxElo))
       .map(data => ({ player: data.player, elo: data.maxElo?.elo }))
       .filter(data => !_.isNil(data.elo))
       .orderBy(['elo'], ['desc'])
