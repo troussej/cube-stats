@@ -15,7 +15,6 @@ export class BestEloPodium {
   public config = inject(ConfigService).config;
 
   public year = input.required<number>();
-  public podiumSize = 3;
 
   public podiumData = computed<PodiumData[]>(() => {
     const startYear = moment().year(this.year()).startOf('year');
@@ -29,7 +28,6 @@ export class BestEloPodium {
       .map(data => ({ player: data.player, elo: data.lastElo?.elo }))
       .filter(data => !_.isNil(data.elo))
       .orderBy(['elo'], ['desc'])
-      .take(this.podiumSize)
       .map(({ player, elo }, index) => new PodiumData(player, index + 1, elo!))
       .value();
   });

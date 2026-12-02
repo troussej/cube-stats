@@ -13,7 +13,6 @@ export class MaxDraftAttendancePodium {
   public draftsService = inject(DraftService);
 
   public year = input.required<number>();
-  public podiumSize = 3;
 
   public podiumData = computed<PodiumData[]>(() => {
     const startYear = moment().year(this.year()).startOf('year');
@@ -28,7 +27,6 @@ export class MaxDraftAttendancePodium {
       .countBy()
       .map((count, player) => ({ player, count }))
       .orderBy(['count'], ['desc'])
-      .take(this.podiumSize)
       .map(({ player, count }, index) => new PodiumData(player, index + 1, count))
       .value();
   });

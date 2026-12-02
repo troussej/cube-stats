@@ -1,5 +1,6 @@
-import { Component, computed, input, OnInit } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ConfigService } from 'app/service/config.service';
 import _ from 'lodash';
 
 export class PodiumData {
@@ -16,15 +17,27 @@ export class PodiumData {
   templateUrl: './podium.html',
 })
 export class Podium {
+  public config = inject(ConfigService).config;
   public title = input<string>();
-
-
   public podiumData = input.required<PodiumData[]>();
+  public podiumSize = signal(0);
+
+  constructor() {
+    this.podiumSize.set(this.config.podiumSize);
+  }
+
+  public increaseSize() {
+    this.podiumSize.update(size => Math.min(size + 1, this.podiumData().length));
+  }
+
+  public decreaseSize() {
+    this.podiumSize.update(size => Math.max(size - 1, 1));
+  }
 
   public preparedData = computed(() => {
+    const filtered = _.take(this.podiumData(), this.podiumSize());
 
-    const res = _.chain(this.podiumData())
-      // .sortBy(['value'], 'desc')
+    const res = _.chain(filtered)
       .map((data, index) => {
         const colorClasses = index === 0
           ? 'from-yellow-800 to-yellow-400'
@@ -36,7 +49,7 @@ export class Podium {
 
         return {
           ...data,
-          ratio: (3 - index) / 3 * 100,
+          ratio: (filtered.length - index) / filtered.length * 100,
           colorClasses,
           displayRank
         };

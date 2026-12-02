@@ -15,7 +15,6 @@ export class BestChangeOneGamePodium {
   public config = inject(ConfigService).config;
 
   public year = input.required<number>();
-  public podiumSize = 3;
 
   public podiumData = computed<PodiumData[]>(() => {
     const startYear = moment().year(this.year()).startOf('year');
@@ -27,7 +26,6 @@ export class BestChangeOneGamePodium {
       .filter(data => !_.isNil(data.bestChange))
       .map(data => ({ player: data.player, elo: data.bestChange?.elo - data.bestChange?.oldElo }))
       .orderBy(['elo'], ['desc'])
-      .take(this.podiumSize)
       .map(({ player, elo }, index) => new PodiumData(player, index + 1, elo!))
       .value();
   });

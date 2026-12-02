@@ -15,7 +15,6 @@ export class EloGapPodium {
   public config = inject(ConfigService).config;
 
   public year = input.required<number>();
-  public podiumSize = 3;
 
   public podiumData = computed<PodiumData[]>(() => {
     const startYear = moment().year(this.year()).startOf('year');
@@ -25,7 +24,6 @@ export class EloGapPodium {
       .map(player => ({ player, elo: this.playersService.getEloGap(player, startYear.toDate(), endYear.toDate()) }))
       .filter(data => !_.isNil(data.elo))
       .orderBy(['elo'], ['desc'])
-      .take(this.podiumSize)
       .map(({ player, elo }, index) => new PodiumData(player, index + 1, elo!))
       .value();
   });
