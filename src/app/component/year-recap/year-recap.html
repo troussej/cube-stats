@@ -1,5 +1,5 @@
 <p-fieldset class="" [legend]="'Stats ' + year()" toggleable="true">
-    <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-2 mb-4 pb-4 border-b">
+    <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-2 mb-4 pb-4 border-b">
         <div class="text-center">
             <div class="text-3xl font-bold">{{ yearStats().playerCount }}</div>
             <div class="text-gray-600">Joueurs</div>
@@ -7,6 +7,10 @@
         <div class="text-center">
             <div class="text-3xl font-bold">{{ yearStats().draftCount }}</div>
             <div class="text-gray-600">Drafts</div>
+        </div>
+        <div class="text-center">
+            <div class="text-3xl font-bold">{{ yearStats().boosterCount }}</div>
+            <div class="text-gray-600">Boosters ouverts</div>
         </div>
         <div class="text-center">
             <div class="text-3xl font-bold">{{ yearStats().gameCount }}</div>

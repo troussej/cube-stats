@@ -24,7 +24,7 @@ export class YearRecap {
 
   public podiumSize = 3;
 
-  public yearStats = computed<{ playerCount: number; draftCount: number; gameCount: number }>(() => {
+  public yearStats = computed<{ playerCount: number; draftCount: number; gameCount: number; boosterCount: number }>(() => {
     const startYear = moment().year(this.year()).startOf('year');
     const endYear = moment().year(this.year()).endOf('year');
 
@@ -41,10 +41,16 @@ export class YearRecap {
       .uniq()
       .value();
 
+    const boosterCount = _.chain(draftsInYear)
+      .map(draft => draft.players.length * 3)
+      .sum()
+      .value();
+
     return {
       playerCount: playersInYear.length,
       draftCount: draftsInYear.length,
       gameCount: gamesInYear.length,
+      boosterCount
     };
   });
 
