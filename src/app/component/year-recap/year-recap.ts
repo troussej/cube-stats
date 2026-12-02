@@ -51,6 +51,7 @@ export class YearRecap {
   public bestEloPodium = computed<PodiumData[]>(() => {
 
     const startYear = moment().year(this.year()).startOf('year');
+    const endYear = moment().year(this.year()).endOf('year');
     const cutoffDate = moment().add(-1 * this.config.nbMoisActif, 'months');
 
     return _.chain(this.playersService.players())
@@ -71,10 +72,11 @@ export class YearRecap {
   public maxEloPodium = computed<PodiumData[]>(() => {
 
     const startYear = moment().year(this.year()).startOf('year');
+    const endYear = moment().year(this.year()).endOf('year');
     const cutoffDate = moment().add(-1 * this.config.nbMoisActif, 'months');
 
     return _.chain(this.playersService.players())
-      .map(player => ({ player, maxElo: this.playersService.getMaxElo(player, startYear.toDate()) }))
+      .map(player => ({ player, maxElo: this.playersService.getMaxElo(player, startYear.toDate(), endYear.toDate()) }))
       .filter(data => moment(data.maxElo?.game.date).isAfter(cutoffDate))
       .map(data => ({ player: data.player, elo: data.maxElo?.elo }))
       .filter(data => !_.isNil(data.elo))
@@ -87,10 +89,11 @@ export class YearRecap {
 
   public eloGapPodium = computed<PodiumData[]>(() => {
     const startYear = moment().year(this.year()).startOf('year');
+    const endYear = moment().year(this.year()).endOf('year');
     const cutoffDate = moment().add(-1 * this.config.nbMoisActif, 'months');
 
     return _.chain(this.playersService.players())
-      .map(player => ({ player, elo: this.playersService.getEloGap(player, startYear.toDate()) }))
+      .map(player => ({ player, elo: this.playersService.getEloGap(player, startYear.toDate(), endYear.toDate()) }))
       // .filter(data => moment(data.maxElo?.game.date).isAfter(cutoffDate))
       // .map(data => ({ player: data.player, elo: data.maxElo?.elo }))
       .filter(data => !_.isNil(data.elo))
@@ -103,10 +106,11 @@ export class YearRecap {
 
   public bestChangeOneGamePodium = computed<PodiumData[]>(() => {
     const startYear = moment().year(this.year()).startOf('year');
+    const endYear = moment().year(this.year()).endOf('year');
     const cutoffDate = moment().add(-1 * this.config.nbMoisActif, 'months');
 
     return _.chain(this.playersService.players())
-      .map(player => ({ player, bestChange: this.playersService.getBestChangeOneGame(player, cutoffDate.toDate()) }))
+      .map(player => ({ player, bestChange: this.playersService.getBestChangeOneGame(player, cutoffDate.toDate(), endYear.toDate()) }))
       .filter(data => !_.isNil(data.bestChange))
       .map(data => ({ player: data.player, elo: data.bestChange?.elo - data.bestChange?.oldElo }))
       .orderBy(['elo'], ['desc'])
@@ -117,10 +121,11 @@ export class YearRecap {
 
   public bestChangeOneDraftPodium = computed<PodiumData[]>(() => {
     const startYear = moment().year(this.year()).startOf('year');
+    const endYear = moment().year(this.year()).endOf('year');
     const cutoffDate = moment().add(-1 * this.config.nbMoisActif, 'months');
 
     return _.chain(this.playersService.players())
-      .map(player => ({ player, elo: this.playersService.getBestChangeOneDraft(player, cutoffDate.toDate()) }))
+      .map(player => ({ player, elo: this.playersService.getBestChangeOneDraft(player, cutoffDate.toDate(), endYear.toDate()) }))
       .filter(data => !_.isNil(data.elo))
       .orderBy(['elo'], ['desc'])
       .take(this.podiumSize)

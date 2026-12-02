@@ -42,45 +42,45 @@ export class PlayerService {
             .value();
     }
 
-    public getMaxElo(player: string, cutoffDate: Date): PlayerEloChange | null {
+    public getMaxElo(player: string, startDate: Date, endDate: Date): PlayerEloChange | null {
         return _.chain(this.playersElo())
             .filter({ player })
-            .filter(pe => moment(pe.game.date).isAfter(cutoffDate))
+            .filter(pe => moment(pe.game.date).isBetween(startDate, endDate, null, '[]'))
             .sortBy(pe => pe.elo)
             .last()
             .value();
     }
 
-    public getMinElo(player: string, cutoffDate: Date): PlayerEloChange | null {
+    public getMinElo(player: string, startDate: Date, endDate: Date): PlayerEloChange | null {
         return _.chain(this.playersElo())
             .filter({ player })
-            .filter(pe => moment(pe.game.date).isAfter(cutoffDate))
+            .filter(pe => moment(pe.game.date).isBetween(startDate, endDate, null, '[]'))
             .sortBy(pe => pe.elo)
             .first()
             .value();
     }
 
-    public getEloGap(player: string, cutoffDate: Date): number {
-        const maxElo = this.getMaxElo(player, cutoffDate)?.elo ?? this.config.defaultElo;
-        const latestElo = this.getMinElo(player, cutoffDate)?.elo ?? this.config.defaultElo;
-        return maxElo - latestElo;
+    public getEloGap(player: string, startDate: Date, endDate: Date): number {
+        const maxElo = this.getMaxElo(player, startDate, endDate)?.elo ?? this.config.defaultElo;
+        const minElo = this.getMinElo(player, startDate, endDate)?.elo ?? this.config.defaultElo;
+        return maxElo - minElo;
     }
 
-    public getBestChangeOneGame(player: string, cutoffDate: Date): PlayerEloChange {
+    public getBestChangeOneGame(player: string, startDate: Date, endDate: Date): PlayerEloChange {
 
         return _.chain(this.playersElo())
             .filter({ player })
-            .filter(pe => moment(pe.game.date).isAfter(cutoffDate))
+            .filter(pe => moment(pe.game.date).isBetween(startDate, endDate, null, '[]'))
             .sortBy(pe => pe.elo - pe.oldElo)
             .last()
             .value();
     }
 
-    public getBestChangeOneDraft(player: string, cutoffDate: Date): number {
+    public getBestChangeOneDraft(player: string, startDate: Date, endDate: Date): number {
 
         return _.chain(this.playersElo())
             .filter({ player })
-            .filter(pe => moment(pe.game.date).isAfter(cutoffDate))
+            .filter(pe => moment(pe.game.date).isBetween(startDate, endDate, null, '[]'))
             .groupBy(pe => pe.game.draftId)
             .map((group, draftId) => {
                 const min = _.minBy(group, pe => pe.oldElo)?.oldElo;
