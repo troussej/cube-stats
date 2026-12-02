@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ConfigService } from 'app/service/config.service';
 import _ from 'lodash';
@@ -21,10 +21,12 @@ export class Podium {
   public title = input<string>();
   public podiumData = input.required<PodiumData[]>();
   public podiumSize = input(this.config.podiumSize);
-  public podiumSizeState = signal(0);
+  public podiumSizeState = signal(this.config.podiumSize);
 
   constructor() {
-    this.podiumSizeState.set(this.podiumSize());
+    effect(() => {
+      this.podiumSizeState.set(this.podiumSize());
+    });
   }
 
   public increaseSize() {
@@ -41,21 +43,32 @@ export class Podium {
 
     const res = _.chain(filtered)
       .map((data, index) => {
-        let colorClasses: string;
-        const displayRank = index + 1;
+        // Calculate rank accounting for ties
+        let displayRank = 1;
+        for (let i = 0; i < index; i++) {
+          if (filtered[i].value !== filtered[index].value) {
+            displayRank++;
+          }
+        }
 
-        if (index === 0) {
+        let colorClasses: string;
+        if (displayRank === 1) {
           colorClasses = 'from-yellow-800 to-yellow-400';
-        } else if (index === 1) {
+        } else if (displayRank === 2) {
           colorClasses = 'from-gray-800 to-gray-400';
         } else {
-          // For rank 3+, use base amber
-          colorClasses = 'from-amber-800 to-amber-500';
+          // For rank 3+, use amber with increasing intensity on "to" value
+          let toValue = 500 + ((displayRank - 3) * 100);
+          toValue = Math.max(50, Math.min(900, toValue));
+          colorClasses = `from-amber-800 to-amber-${toValue}`;
         }
+
+        // Calculate ratio based on rank position
+        const ratio = (filtered.length - (displayRank - 1)) / filtered.length * 100;
 
         return {
           ...data,
-          ratio: (filtered.length - index) / filtered.length * 100,
+          ratio,
           colorClasses,
           displayRank
         };
