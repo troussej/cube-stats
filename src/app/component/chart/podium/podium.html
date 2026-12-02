@@ -1,9 +1,4 @@
 <div class="rounded-lg flex flex-col p-4 shadow-sm">
-    <div class="mb-4 flex items-center justify-between">
-        <button (click)="decreaseSize()" class="px-2 py-1 bg-gray-700 hover:bg-gray-600 rounded text-white text-sm">-</button>
-        <span class="text-xs text-gray-400">Top {{ podiumSize() }}</span>
-        <button (click)="increaseSize()" class="px-2 py-1 bg-gray-700 hover:bg-gray-600 rounded text-white text-sm">+</button>
-    </div>
     <div class="flex flex-col">
         <div class="h-72 flex flex-row items-end gap-3 justify-evenly px-2">
             @for( data of preparedData(); track data; let i = $index ){
@@ -22,7 +17,14 @@
         </div>
         <div class="bg-white h-px"></div>
     </div>
-    <div class="mt-4 flex justify-center">
+    <div class="mt-4 flex flex-col items-center gap-2">
         <h3 class="text-base font-semibold text-gray-300 whitespace-nowrap">{{ title() }}</h3>
+        <div class="flex items-center justify-center gap-2">
+            <button (click)="decreaseSize()"
+                class="px-2 py-1 bg-gray-800 hover:bg-gray-600 rounded text-white text-sm">-</button>
+            <span class="text-xs text-gray-400">Top {{ podiumSize() }}</span>
+            <button (click)="increaseSize()"
+                class="px-2 py-1 bg-gray-800 hover:bg-gray-600 rounded text-white text-sm">+</button>
+        </div>
     </div>
 </div>
