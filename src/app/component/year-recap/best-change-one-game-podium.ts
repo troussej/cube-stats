@@ -15,11 +15,14 @@ export class BestChangeOneGamePodium {
   public config = inject(ConfigService).config;
 
   public year = input.required<number>();
+  public actif = input(true);
 
   public podiumData = computed<PodiumData[]>(() => {
     const startYear = moment().year(this.year()).startOf('year');
     const endYear = moment().year(this.year()).endOf('year');
-    const cutoffDate = moment().add(-1 * this.config.nbMoisActif, 'months');
+    const cutoffDate = this.actif() 
+      ? moment().add(-1 * this.config.nbMoisActif, 'months')
+      : startYear;
 
     return _.chain(this.playersService.players())
       .map(player => ({ player, bestChange: this.playersService.getBestChangeOneGame(player, cutoffDate.toDate(), endYear.toDate()) }))

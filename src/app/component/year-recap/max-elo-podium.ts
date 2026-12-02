@@ -15,11 +15,14 @@ export class MaxEloPodium {
   public config = inject(ConfigService).config;
 
   public year = input.required<number>();
+  public actif = input(true);
 
   public podiumData = computed<PodiumData[]>(() => {
     const startYear = moment().year(this.year()).startOf('year');
     const endYear = moment().year(this.year()).endOf('year');
-    const cutoffDate = moment().add(-1 * this.config.nbMoisActif, 'months');
+    const cutoffDate = this.actif() 
+      ? moment().add(-1 * this.config.nbMoisActif, 'months')
+      : startYear;
 
     return _.chain(this.playersService.players())
       .map(player => ({ player, maxElo: this.playersService.getMaxElo(player, startYear.toDate(), endYear.toDate()) }))

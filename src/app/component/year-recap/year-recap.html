@@ -1,4 +1,8 @@
 <p-fieldset class="" [legend]="'Stats ' + year()" toggleable="true">
+    <div class="flex justify-left gap-4 m-2 text-sm">
+        <label for="switch">Actifs dans les {{config.nbMoisActif}} derniers mois</label>
+        <p-toggleswitch [(ngModel)]="actif" [size]="'small'" [className]="'p-toggleswitch-sm'"></p-toggleswitch>
+    </div>
     <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-2 mb-4 pb-4 border-b">
         <div class="text-center">
             <div class="text-3xl font-bold">{{ yearStats().playerCount }}</div>
@@ -19,22 +23,22 @@
     </div>
     <div class="flex justify-evenly gap-1 flex-wrap">
         <div>
-            <app-best-elo-podium [year]="year()"></app-best-elo-podium>
+            <app-best-elo-podium [year]="year()" [actif]="actif()"></app-best-elo-podium>
         </div>
         <div>
-            <app-max-elo-podium [year]="year()"></app-max-elo-podium>
+            <app-max-elo-podium [year]="year()" [actif]="actif()"></app-max-elo-podium>
         </div>
         <div>
-            <app-elo-gap-podium [year]="year()"></app-elo-gap-podium>
+            <app-elo-gap-podium [year]="year()" [actif]="actif()"></app-elo-gap-podium>
         </div>
         <div>
-            <app-best-change-one-draft-podium [year]="year()"></app-best-change-one-draft-podium>
+            <app-best-change-one-draft-podium [year]="year()" [actif]="actif()"></app-best-change-one-draft-podium>
         </div>
         <div>
-            <app-best-change-one-game-podium [year]="year()"></app-best-change-one-game-podium>
+            <app-best-change-one-game-podium [year]="year()" [actif]="actif()"></app-best-change-one-game-podium>
         </div>
         <div>
-            <app-max-draft-attendance-podium [year]="year()"></app-max-draft-attendance-podium>
+            <app-max-draft-attendance-podium [year]="year()" [actif]="actif()"></app-max-draft-attendance-podium>
         </div>
     </div>
 </p-fieldset>
