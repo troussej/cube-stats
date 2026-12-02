@@ -28,7 +28,7 @@ export class App {
 
       },
       {
-        label: 'Joueurs',
+        label: 'Joueur·euses',
         icon: 'pi pi-users',
         command: () => {
           this.router.navigate(['player']);
