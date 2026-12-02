@@ -21,10 +21,16 @@
         <h3 class="text-base font-semibold text-gray-300 whitespace-nowrap">{{ title() }}</h3>
         <div class="flex items-center justify-center gap-2">
             <button (click)="decreaseSize()"
-                class="px-2 py-1 bg-gray-800 hover:bg-gray-600 rounded text-white text-sm">-</button>
+                [disabled]="podiumSize() === 1"
+                [class.opacity-50]="podiumSize() === 1"
+                [class.cursor-not-allowed]="podiumSize() === 1"
+                class="px-2 py-1 bg-gray-800 hover:bg-gray-600 rounded text-white text-sm disabled:hover:bg-gray-800">-</button>
             <span class="text-xs text-gray-400">Top {{ podiumSize() }}</span>
             <button (click)="increaseSize()"
-                class="px-2 py-1 bg-gray-800 hover:bg-gray-600 rounded text-white text-sm">+</button>
+                [disabled]="podiumSize() === podiumData().length"
+                [class.opacity-50]="podiumSize() === podiumData().length"
+                [class.cursor-not-allowed]="podiumSize() === podiumData().length"
+                class="px-2 py-1 bg-gray-800 hover:bg-gray-600 rounded text-white text-sm disabled:hover:bg-gray-800">+</button>
         </div>
     </div>
 </div>
