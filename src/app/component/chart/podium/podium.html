@@ -4,9 +4,9 @@
             @for( data of preparedData(); track data; let i = $index ){
 
             <div class="flex flex-col-reverse h-72 gap-1 items-center "
-                [style.width.%]="100 / (podiumSize() + 1)"
-                [style.min-width.%]="100 / (podiumSize() + 1)"
-                [style.max-width.%]="100 / (podiumSize() + 1)">
+                [style.width.%]="100 / (podiumSizeState() + 1)"
+                [style.min-width.%]="100 / (podiumSizeState() + 1)"
+                [style.max-width.%]="100 / (podiumSizeState() + 1)">
                 <div class="bg-gradient-to-t rounded-t-lg w-full flex flex-col justify-center items-center text-white font-bold shadow-md transition-transform "
                     [ngClass]="data.colorClasses" [style.height.%]="data.ratio">
                     <span class="text-sm font-bold text-white drop-shadow">{{ data.value }}</span>
@@ -24,15 +24,15 @@
         <h3 class="text-base font-semibold text-gray-300 whitespace-nowrap">{{ title() }}</h3>
         <div class="flex items-center justify-center gap-2">
             <button (click)="decreaseSize()"
-                [disabled]="podiumSize() === 1"
-                [class.opacity-50]="podiumSize() === 1"
-                [class.cursor-not-allowed]="podiumSize() === 1"
+                [disabled]="podiumSizeState() === 1"
+                [class.opacity-50]="podiumSizeState() === 1"
+                [class.cursor-not-allowed]="podiumSizeState() === 1"
                 class="px-2 py-1 bg-gray-800 hover:bg-gray-600 rounded text-white text-sm disabled:hover:bg-gray-800">-</button>
-            <span class="text-xs text-gray-400">Top {{ podiumSize() }}</span>
+            <span class="text-xs text-gray-400">Top {{ podiumSizeState() }}</span>
             <button (click)="increaseSize()"
-                [disabled]="podiumSize() === podiumData().length"
-                [class.opacity-50]="podiumSize() === podiumData().length"
-                [class.cursor-not-allowed]="podiumSize() === podiumData().length"
+                [disabled]="podiumSizeState() === podiumData().length"
+                [class.opacity-50]="podiumSizeState() === podiumData().length"
+                [class.cursor-not-allowed]="podiumSizeState() === podiumData().length"
                 class="px-2 py-1 bg-gray-800 hover:bg-gray-600 rounded text-white text-sm disabled:hover:bg-gray-800">+</button>
         </div>
     </div>

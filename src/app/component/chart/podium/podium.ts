@@ -20,23 +20,24 @@ export class Podium {
   public config = inject(ConfigService).config;
   public title = input<string>();
   public podiumData = input.required<PodiumData[]>();
-  public podiumSize = signal(0);
+  public podiumSize = input(this.config.podiumSize);
+  public podiumSizeState = signal(0);
 
   constructor() {
-    this.podiumSize.set(this.config.podiumSize);
+    this.podiumSizeState.set(this.podiumSize());
   }
 
   public increaseSize() {
-    this.podiumSize.update(size => Math.min(size + 1, this.podiumData().length));
+    this.podiumSizeState.update(size => Math.min(size + 1, this.podiumData().length));
   }
 
   public decreaseSize() {
-    this.podiumSize.update(size => Math.max(size - 1, 1));
+    this.podiumSizeState.update(size => Math.max(size - 1, 1));
   }
 
   public preparedData = computed(() => {
-    const filtered = _.take(this.podiumData(), this.podiumSize());
-    const isSmallPodium = this.podiumSize() <= 3;
+    const filtered = _.take(this.podiumData(), this.podiumSizeState());
+    const isSmallPodium = this.podiumSizeState() <= 3;
 
     const res = _.chain(filtered)
       .map((data, index) => {
