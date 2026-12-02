@@ -37,9 +37,14 @@ export class Podium {
     this.podiumSizeState.update(size => Math.max(size - 1, 1));
   }
 
+  public canDecrease = computed(() => this.podiumSizeState() !== 1);
+
+  public canIncrease = computed(() => this.podiumSizeState() !== this.podiumData().length);
+
   public preparedData = computed(() => {
     const filtered = _.take(this.podiumData(), this.podiumSizeState());
     const isSmallPodium = this.podiumSizeState() <= 3;
+    const columnWidth = Math.round(100 / (this.podiumSizeState() + 1));
 
     const res = _.chain(filtered)
       .map((data, index) => {
@@ -70,7 +75,8 @@ export class Podium {
           ...data,
           ratio,
           colorClasses,
-          displayRank
+          displayRank,
+          columnWidth
         };
       })
       .value();
