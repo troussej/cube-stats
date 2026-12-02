@@ -84,7 +84,6 @@ export class YearRecap {
     return _.chain(this.playersService.players())
       .map(player => ({ player, bestChange: this.playersService.getBestChangeOneGame(player, cutoffDate.toDate()) }))
       .filter(data => !_.isNil(data.bestChange))
-      .filter(data => moment(data.bestChange?.game.date).isAfter(cutoffDate))
       .map(data => ({ player: data.player, elo: data.bestChange?.elo - data.bestChange?.oldElo }))
       .orderBy(['elo'], ['desc'])
       .take(this.podiumSize)
@@ -97,7 +96,7 @@ export class YearRecap {
     const cutoffDate = moment().add(-1 * this.config.nbMoisActif, 'months');
 
     return _.chain(this.playersService.players())
-      .map(player => ({ player, elo: this.playersService.getBestChangeOneDraft(player, startYear.toDate()) }))
+      .map(player => ({ player, elo: this.playersService.getBestChangeOneDraft(player, cutoffDate.toDate()) }))
       .filter(data => !_.isNil(data.elo))
       .orderBy(['elo'], ['desc'])
       .take(this.podiumSize)
