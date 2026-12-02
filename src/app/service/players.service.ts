@@ -134,4 +134,13 @@ export class PlayerService {
         const after = _.maxBy(changes, 'round')?.eloChange?.elo ?? 0;
         return new PlayerEloChange(player, after, before, FAKE_GAME);
     }
+
+    public playersActifs(startDate: Date, endDate: Date): string[] {
+        return _.chain(this.playersElo())
+            .filter(pe => moment(pe.game.date).isBetween(startDate, endDate, null, '[]'))
+            .map(pe => pe.player)
+            .uniq()
+            .sort()
+            .value();
+    }
 }
