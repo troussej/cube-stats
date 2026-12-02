@@ -24,6 +24,30 @@ export class YearRecap {
 
   public podiumSize = 3;
 
+  public yearStats = computed<{ playerCount: number; draftCount: number; gameCount: number }>(() => {
+    const startYear = moment().year(this.year()).startOf('year');
+    const endYear = moment().year(this.year()).endOf('year');
+
+    const draftsInYear = _.filter(this.draftsService.drafts(), draft =>
+      moment(draft.date).isBetween(startYear, endYear, null, '[]')
+    );
+
+    const gamesInYear = _.filter(this.draftsService.games(), game =>
+      moment(game.date).isBetween(startYear, endYear, null, '[]')
+    );
+
+    const playersInYear = _.chain(gamesInYear)
+      .flatMap(game => [game.player1, game.player2])
+      .uniq()
+      .value();
+
+    return {
+      playerCount: playersInYear.length,
+      draftCount: draftsInYear.length,
+      gameCount: gamesInYear.length,
+    };
+  });
+
   public bestEloPodium = computed<PodiumData[]>(() => {
 
     const startYear = moment().year(this.year()).startOf('year');

@@ -1,4 +1,18 @@
 <p-fieldset class="" [legend]="'Podium ' + year()">
+    <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-2 mb-4 pb-4 border-b">
+        <div class="text-center">
+            <div class="text-3xl font-bold">{{ yearStats().playerCount }}</div>
+            <div class="text-gray-600">Joueurs</div>
+        </div>
+        <div class="text-center">
+            <div class="text-3xl font-bold">{{ yearStats().draftCount }}</div>
+            <div class="text-gray-600">Drafts</div>
+        </div>
+        <div class="text-center">
+            <div class="text-3xl font-bold">{{ yearStats().gameCount }}</div>
+            <div class="text-gray-600">Parties</div>
+        </div>
+    </div>
     <div class="grid sm:grid-cols-2 md:grid-cols-5 gap-2">
         <div>
 
