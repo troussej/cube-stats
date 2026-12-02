@@ -36,16 +36,21 @@ export class Podium {
 
   public preparedData = computed(() => {
     const filtered = _.take(this.podiumData(), this.podiumSize());
+    const isSmallPodium = this.podiumSize() <= 3;
 
     const res = _.chain(filtered)
       .map((data, index) => {
-        const colorClasses = index === 0
-          ? 'from-yellow-800 to-yellow-400'
-          : index === 1
-            ? 'from-gray-800 to-gray-400'
-            : 'from-amber-800 to-amber-500';
+        let colorClasses: string;
+        const displayRank = index + 1;
 
-        const displayRank = index === 0 ? 1 : index === 1 ? 2 : 3;
+        if (index === 0) {
+          colorClasses = 'from-yellow-800 to-yellow-400';
+        } else if (index === 1) {
+          colorClasses = 'from-gray-800 to-gray-400';
+        } else {
+          // For rank 3+, use base amber
+          colorClasses = 'from-amber-800 to-amber-500';
+        }
 
         return {
           ...data,
@@ -55,7 +60,7 @@ export class Podium {
         };
       })
       .value();
-    if (res.length > 2) {
+    if (res.length > 2 && isSmallPodium) {
       //invert positions 0 and 1
       const temp = res[0];
       res[0] = res[1];
