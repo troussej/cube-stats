@@ -7,6 +7,7 @@ import { DraftResult } from 'app/component/draft-result/draft-result';
 import { Rankings } from 'app/component/rankings/rankings';
 import { DraftService } from 'app/service/drafts.service';
 import { PlayerService } from 'app/service/players.service';
+import { ConfigService } from 'app/service/config.service';
 import _ from 'lodash';
 import { DividerModule } from 'primeng/divider';
 import { PanelModule } from 'primeng/panel';
@@ -25,6 +26,7 @@ export class HomePage {
 
   public playersService = inject(PlayerService);
   public draftsStoreService = inject(DraftService);
+  public config = inject(ConfigService).config;
 
   public currentYear = new Date().getFullYear();
   public draftOptions = computed(() => {
