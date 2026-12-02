@@ -2,4 +2,48 @@
 @import "tailwindcss-primeui";
 @import 'primeicons/primeicons.css';
 
+@layer components {
+
+    /* Safelist dynamic to-amber colors */
+    .to-amber-50 {
+        @apply to-amber-50;
+    }
+
+    .to-amber-100 {
+        @apply to-amber-100;
+    }
+
+    .to-amber-200 {
+        @apply to-amber-200;
+    }
+
+    .to-amber-300 {
+        @apply to-amber-300;
+    }
+
+    .to-amber-400 {
+        @apply to-amber-400;
+    }
+
+    .to-amber-500 {
+        @apply to-amber-500;
+    }
+
+    .to-amber-600 {
+        @apply to-amber-600;
+    }
+
+    .to-amber-700 {
+        @apply to-amber-700;
+    }
+
+    .to-amber-800 {
+        @apply to-amber-800;
+    }
+
+    .to-amber-900 {
+        @apply to-amber-900;
+    }
+}
+
 /** Custom icon styles */
