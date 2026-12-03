@@ -27,10 +27,9 @@ export class EloGapPodium {
     const activePlayers = this.playersService.playersActifs(cutoffDate.toDate(), endYear.toDate());
 
     return _.chain(activePlayers)
-      .map(player => ({ player, elo: this.playersService.getEloGap(player, startYear.toDate(), endYear.toDate()) }))
-      .filter(data => !_.isNil(data.elo))
-      .orderBy(['elo'], ['desc'])
-      .map(({ player, elo }, index) => new PodiumData(player, index + 1, elo!))
+      .map(player => ({ player, ...this.playersService.getBestEloGap(player, startYear.toDate(), endYear.toDate()) }))
+      .orderBy(['gap'], ['desc'])
+      .map(({ player, gap }, index) => new PodiumData(player, index + 1, gap))
       .value();
   });
 }

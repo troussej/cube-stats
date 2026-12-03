@@ -4,6 +4,12 @@ import _, { String } from "lodash";
 import { ConfigService } from "./config.service";
 import moment from "moment";
 
+export interface BestEloGap {
+    gap: number;
+    startDraftId: string | null;
+    endDraftId: string | null;
+}
+
 const FAKE_GAME = new Game(0, '', '', 0, 0, new Date(), '');
 
 @Service()
@@ -60,10 +66,52 @@ export class PlayerService {
             .value();
     }
 
-    public getEloGap(player: string, startDate: Date, endDate: Date): number {
-        const maxElo = this.getMaxElo(player, startDate, endDate)?.elo ?? this.config.defaultElo;
-        const minElo = this.getMinElo(player, startDate, endDate)?.elo ?? this.config.defaultElo;
-        return maxElo - minElo;
+    public getBestEloGap(player: string, startDate: Date, endDate: Date): BestEloGap {
+        const changes = _.chain(this.playersElo())
+            .filter({ player })
+            .filter(pe => moment(pe.game.date).isBetween(startDate, endDate, null, '[]'))
+            .orderBy([pe => pe.game.date, pe => pe.game.round], ['asc', 'asc'])
+            .value();
+
+        if (changes.length === 0) {
+            return { gap: 0, startDraftId: null, endDraftId: null };
+        }
+
+        const eloValues = [changes[0].oldElo, ...changes.map(change => change.elo)];
+        const draftIds = [changes[0].game.draftId, ...changes.map(change => change.game.draftId)];
+        const localMinimumIndexes = [0];
+
+        for (let index = 1; index < eloValues.length - 1; index++) {
+            if (eloValues[index] <= eloValues[index - 1] && eloValues[index] < eloValues[index + 1]) {
+                localMinimumIndexes.push(index);
+            }
+        }
+
+        return _.maxBy(
+            localMinimumIndexes.map(index => this.getBestGapFrom(eloValues, draftIds, index)),
+            result => result.gap
+        ) ?? { gap: 0, startDraftId: null, endDraftId: null };
+    }
+
+    private getBestGapFrom(eloValues: number[], draftIds: string[], startIndex: number): BestEloGap {
+        const startingElo = eloValues[startIndex];
+
+        for (let index = startIndex + 1; index < eloValues.length - 1; index++) {
+            if (eloValues[index] >= eloValues[index - 1] && eloValues[index] > eloValues[index + 1]) {
+                return {
+                    gap: Math.max(0, eloValues[index] - startingElo),
+                    startDraftId: draftIds[startIndex],
+                    endDraftId: draftIds[index],
+                };
+            }
+        }
+
+        const endIndex = eloValues.length - 1;
+        return {
+            gap: Math.max(0, eloValues[endIndex] - startingElo),
+            startDraftId: draftIds[startIndex],
+            endDraftId: draftIds[endIndex],
+        };
     }
 
     public getBestChangeOneGame(player: string, startDate: Date, endDate: Date): PlayerEloChange {
