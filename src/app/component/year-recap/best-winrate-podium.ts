@@ -9,7 +9,7 @@ import moment from 'moment';
 @Component({
   selector: 'app-best-winrate-podium',
   imports: [Podium],
-  template: `<app-podium [title]="'Winrate (%)'" [podiumData]="podiumData()"></app-podium>`,
+  template: `<app-podium [title]="'Winrate (% Matches)'" [podiumData]="podiumData()"></app-podium>`,
 })
 export class BestWinratePodium {
   public draftsService = inject(DraftService);

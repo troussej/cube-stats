@@ -41,7 +41,7 @@ export class YearRecap {
   public year = input.required<number>();
   public actif = model<boolean>(true);
 
-  public yearStats = computed<{ playerCount: number; draftCount: number; matchCount: number; boosterCount: number }>(() => {
+  public yearStats = computed<{ playerCount: number; draftCount: number; matchCount: number; gameCount: number; boosterCount: number }>(() => {
     const startYear = moment().year(this.year()).startOf('year');
     const endYear = moment().year(this.year()).endOf('year');
     const cutoffDate = this.actif()
@@ -67,6 +67,7 @@ export class YearRecap {
       playerCount: playersInYear.length,
       draftCount: draftsInYear.length,
       matchCount: matchesInYear.length,
+      gameCount: matchesInYear.reduce((total, match) => total + match.score1 + match.score2, 0),
       boosterCount
     };
   });

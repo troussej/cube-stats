@@ -84,12 +84,11 @@ describe('PlayerYearRecap', () => {
       losses: 2,
       draws: 1,
       winRate: 50,
-      partyResults: {
-        parties: 18,
+      gameResults: {
+        games: 15,
         wins: 8,
         losses: 7,
-        draws: 3,
-        winRate: 44,
+        winRate: 53,
       },
       mostPlayedOpponents: [
         { name: 'Bob', matchesPlayed: 3, winRate: 33 },

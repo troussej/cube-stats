@@ -10,13 +10,11 @@ import moment from 'moment';
 import { DividerModule } from 'primeng/divider';
 
 type MatchResults = { wins: number; losses: number; draws: number };
-type PartyResults = MatchResults & { parties: number; winRate: number };
+type GameResults = { games: number; wins: number; losses: number; winRate: number };
 type PlayerMatchOutcome = { opponent: string; won: boolean; drawn: boolean };
 type OpponentStat = { name: string; matchesPlayed: number; winRate: number };
 type DeckColorTotals = { draftsPlayed: number; matchesPlayed: number; wins: number };
 type DeckColorStat = { colors: string; draftsPlayed: number; matchesPlayed: number; winRate: number };
-
-const GAMES_PER_MATCH = 3;
 
 @Component({
   imports: [DatePipe, DeckTag, RouterLink, DividerModule],
@@ -45,7 +43,7 @@ export class PlayerYearRecap {
       matchesPlayed: matches.length,
       ...results,
       winRate: matches.length === 0 ? 0 : Math.round(results.wins / matches.length * 100),
-      partyResults: this.getSubGamesResults(player, matches),
+      gameResults: this.getGamesResults(player, matches),
       mostPlayedOpponents: this.getMostPlayedOpponents(player, matches),
       bestDeckColors: deckColorStats.best,
       mostDraftedDeckColors: deckColorStats.mostDrafted,
@@ -82,7 +80,7 @@ export class PlayerYearRecap {
     }, { wins: 0, losses: 0, draws: 0 });
   }
 
-  private getSubGamesResults(player: string, matches: Match[]): PartyResults {
+  private getGamesResults(player: string, matches: Match[]): GameResults {
     const results = matches.reduce((totals, match) => {
       const playerIsFirst = match.player1 === player;
       const wins = playerIsFirst ? match.score1 : match.score2;
@@ -90,15 +88,13 @@ export class PlayerYearRecap {
 
       totals.wins += wins;
       totals.losses += losses;
-      totals.draws += GAMES_PER_MATCH - wins - losses;
+      totals.games += wins + losses;
       return totals;
-    }, { wins: 0, losses: 0, draws: 0 });
-    const parties = matches.length * GAMES_PER_MATCH;
+    }, { games: 0, wins: 0, losses: 0 });
 
     return {
       ...results,
-      parties,
-      winRate: parties === 0 ? 0 : Math.round(results.wins / parties * 100),
+      winRate: results.games === 0 ? 0 : Math.round(results.wins / results.games * 100),
     };
   }
 
