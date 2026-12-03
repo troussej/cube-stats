@@ -9,7 +9,7 @@ import moment from 'moment';
 @Component({
   selector: 'app-max-draft-attendance-podium',
   imports: [Podium],
-  template: `<app-podium [title]="'Participations'" [podiumData]="podiumData()" [podiumSize]="5"></app-podium>`,
+  template: `<app-podium [title]="'Participations'" [podiumData]="podiumData()" [podiumSize]="config.podiumSize"></app-podium>`,
 })
 export class MaxDraftAttendancePodium {
   public draftsService = inject(DraftService);
