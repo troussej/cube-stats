@@ -75,10 +75,10 @@
             @if (stats.bestDeckColors.length > 0) {
             <dd class="grid grid-cols-1 sm:grid-cols-3 justify-items-center gap-2">
                 @for (combo of stats.bestDeckColors; track combo.colors) {
-                <div class="flex flex-col items-center gap-1 whitespace-nowrap">
+                <div class="flex flex-col items-center gap-2 whitespace-nowrap">
                     <app-deck-tag [deckDescription]="combo.colors" size="xl"></app-deck-tag>
-                    <span class="text-sm text-white">
-                        {{ combo.draftsPlayed }} drafts · {{ combo.winRate }}%
+                    <span class="text-sm text-gray-600">
+                        {{ combo.draftsPlayed }} drafts · {{ combo.winRate }}% de victoire
                     </span>
                 </div>
                 }
@@ -93,10 +93,10 @@
             @if (stats.mostDraftedDeckColors.length > 0) {
             <dd class="grid grid-cols-1 sm:grid-cols-3 justify-items-center gap-2">
             @for (combo of stats.mostDraftedDeckColors; track combo.colors) {
-            <div class="flex flex-col items-center gap-1 whitespace-nowrap">
+            <div class="flex flex-col items-center gap-2 whitespace-nowrap">
                 <app-deck-tag [deckDescription]="combo.colors" size="xl"></app-deck-tag>
-                <span class="text-sm text-white">
-                    {{ combo.draftsPlayed }} drafts · {{ combo.winRate }}%
+                <span class="text-sm text-gray-600">
+                    {{ combo.draftsPlayed }} drafts · {{ combo.winRate }}% de victoire
                 </span>
             </div>
             }
