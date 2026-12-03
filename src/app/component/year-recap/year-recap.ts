@@ -11,6 +11,7 @@ import { EloGapPodium } from './elo-gap-podium';
 import { BestChangeOneGamePodium } from './best-change-one-game-podium';
 import { BestChangeOneDraftPodium } from './best-change-one-draft-podium';
 import { MaxDraftAttendancePodium } from './max-draft-attendance-podium';
+import { BestWinratePodium } from './best-winrate-podium';
 import _ from 'lodash';
 import moment from 'moment';
 
@@ -25,6 +26,7 @@ import moment from 'moment';
     BestChangeOneGamePodium,
     BestChangeOneDraftPodium,
     MaxDraftAttendancePodium,
+    BestWinratePodium,
   ],
   selector: 'app-year-recap',
   styleUrl: './year-recap.css',
