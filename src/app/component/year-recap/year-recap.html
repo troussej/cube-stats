@@ -21,8 +21,7 @@
             <div class="text-gray-600">Parties</div>
         </div>
     </div>
-    <div class="flex flex-col gap-2">
-        <div class="flex justify-evenly gap-1 flex-wrap">
+    <div class="flex justify-evenly gap-1 flex-nowrap">
             <div>
                 <app-best-elo-podium [year]="year()" [actif]="actif()"></app-best-elo-podium>
             </div>
@@ -30,13 +29,11 @@
                 <app-max-elo-podium [year]="year()" [actif]="actif()"></app-max-elo-podium>
             </div>
             <div>
-                <app-max-draft-attendance-podium [year]="year()" [actif]="actif()"></app-max-draft-attendance-podium>
-            </div>
-            <div>
                 <app-best-winrate-podium [year]="year()" [actif]="actif()"></app-best-winrate-podium>
             </div>
-        </div>
-        <div class="flex justify-evenly gap-1 flex-wrap">
+            <div>
+                <app-max-draft-attendance-podium [year]="year()" [actif]="actif()"></app-max-draft-attendance-podium>
+            </div>
             <div>
                 <app-elo-gap-podium [year]="year()" [actif]="actif()"></app-elo-gap-podium>
             </div>
@@ -46,6 +43,5 @@
             <div>
                 <app-best-change-one-game-podium [year]="year()" [actif]="actif()"></app-best-change-one-game-podium>
             </div>
-        </div>
     </div>
 </p-fieldset>

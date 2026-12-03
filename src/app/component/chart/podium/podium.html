@@ -1,39 +1,39 @@
-<div class="rounded-lg flex flex-col p-4 shadow-sm">
+<div class="rounded-lg flex flex-col p-2 shadow-sm">
     <div class="flex flex-col">
-        <div class="h-72 flex flex-row items-end gap-3 justify-evenly px-2">
+        <div class="h-40 flex flex-row items-end gap-2 justify-evenly px-1">
             @for( data of preparedData(); track data; let i = $index ){
 
-            <div class="flex flex-col-reverse h-72 gap-1 items-center "
+            <div class="flex flex-col-reverse h-40 gap-1 items-center "
                 [style.width.%]="data.columnWidth"
                 [style.min-width.%]="data.columnWidth"
                 [style.max-width.%]="data.columnWidth">
                 <div class="bg-gradient-to-t rounded-t-lg w-full flex flex-col justify-center items-center text-white font-bold shadow-md transition-transform "
                     [ngClass]="data.colorClasses" [style.height.%]="data.ratio">
-                    <span class="text-sm font-bold text-white drop-shadow">{{ data.value }}</span>
+                    <span class="text-xs font-bold text-white drop-shadow">{{ data.value }}</span>
                     <span class="text-xs font-semibold text-gray-300 drop-shadow">#{{ data.displayRank }}</span>
                 </div>
                 <div class="text-center">
-                    <span class="text-md font-semibold text-gray-300 block w-30vw">{{ data.player }}</span>
+                    <span class="text-sm font-semibold text-gray-300 block w-30vw">{{ data.player }}</span>
                 </div>
             </div>
             }
         </div>
         <div class="bg-white h-px"></div>
     </div>
-    <div class="mt-4 flex flex-col items-center gap-2">
-        <h3 class="text-base font-semibold text-gray-300 whitespace-nowrap">{{ title() }}</h3>
-        <div class="flex items-center justify-center gap-2">
+    <div class="mt-2 flex flex-col items-center gap-1">
+        <h3 class="text-sm font-semibold text-gray-300 whitespace-nowrap">{{ title() }}</h3>
+        <div class="flex items-center justify-center gap-1">
             <button (click)="decreaseSize()"
                 [disabled]="!canDecrease()"
                 [class.opacity-50]="!canDecrease()"
                 [class.cursor-not-allowed]="!canDecrease()"
-                class="px-2 py-1 bg-gray-800 hover:bg-gray-600 rounded text-white text-sm disabled:hover:bg-gray-800">-</button>
+                class="px-1 py-0.5 bg-gray-800 hover:bg-gray-600 rounded text-white text-xs disabled:hover:bg-gray-800">-</button>
             <span class="text-xs text-gray-400">Top {{ podiumSizeState() }}</span>
             <button (click)="increaseSize()"
                 [disabled]="!canIncrease()"
                 [class.opacity-50]="!canIncrease()"
                 [class.cursor-not-allowed]="!canIncrease()"
-                class="px-2 py-1 bg-gray-800 hover:bg-gray-600 rounded text-white text-sm disabled:hover:bg-gray-800">+</button>
+                class="px-1 py-0.5 bg-gray-800 hover:bg-gray-600 rounded text-white text-xs disabled:hover:bg-gray-800">+</button>
         </div>
     </div>
 </div>
