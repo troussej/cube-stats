@@ -1,9 +1,11 @@
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { DraftService } from 'app/service/drafts.service';
 import { PlayerService } from 'app/service/players.service';
 import moment from 'moment';
 
 @Component({
+  imports: [DatePipe],
   selector: 'app-player-year-recap',
   templateUrl: './player-year-recap.html',
 })
@@ -18,10 +20,15 @@ export class PlayerYearRecap {
     const startYear = moment().year(this.currentYear).startOf('year');
     const endYear = moment().year(this.currentYear).endOf('year');
 
-    const draftsAttended = this.draftsService.drafts().filter(draft =>
+    const drafts = this.draftsService.drafts();
+    const draftsAttended = drafts.filter(draft =>
       moment(draft.date).isBetween(startYear, endYear, null, '[]') &&
       draft.players.some(draftPlayer => draftPlayer.name === player)
     ).length;
+
+    const bestEloGap = this.playerService.getBestEloGap(player, startYear.toDate(), endYear.toDate());
+    const bestEloGapStartDate = drafts.find(draft => draft.id === bestEloGap.startDraftId)?.date ?? null;
+    const bestEloGapEndDate = drafts.find(draft => draft.id === bestEloGap.endDraftId)?.date ?? null;
 
     const games = this.draftsService.games().filter(game =>
       moment(game.date).isBetween(startYear, endYear, null, '[]') &&
@@ -37,8 +44,6 @@ export class PlayerYearRecap {
         moment(left.game.date).valueOf() - moment(right.game.date).valueOf() ||
         left.game.round - right.game.round
       );
-    const firstEloChange = eloChanges[0];
-    const lastEloChange = eloChanges[eloChanges.length - 1];
 
     const results = games.reduce((totals, game) => {
       if (game.score1 === game.score2) {
@@ -60,9 +65,9 @@ export class PlayerYearRecap {
       gamesPlayed: games.length,
       ...results,
       winRate: games.length === 0 ? 0 : Math.round(results.wins / games.length * 100),
-      eloProgress: firstEloChange && lastEloChange
-        ? lastEloChange.elo - firstEloChange.oldElo
-        : null,
+      bestEloGap,
+      bestEloGapStartDate,
+      bestEloGapEndDate,
       peakElo: eloChanges.length > 0
         ? Math.max(...eloChanges.map(change => change.elo))
         : null,

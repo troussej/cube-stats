@@ -36,6 +36,11 @@ describe('PlayerYearRecap', () => {
         {
           provide: PlayerService,
           useValue: {
+            getBestEloGap: () => ({
+              gap: 60,
+              startDraftId: 'current',
+              endDraftId: 'current',
+            }),
             playersElo: signal([
               new PlayerEloChange('Alice', 1560, 1510, lastEloGame),
               new PlayerEloChange('Alice', 1510, 1500, firstEloGame),
@@ -59,7 +64,13 @@ describe('PlayerYearRecap', () => {
       losses: 1,
       draws: 1,
       winRate: 33,
-      eloProgress: 60,
+      bestEloGap: {
+        gap: 60,
+        startDraftId: 'current',
+        endDraftId: 'current',
+      },
+      bestEloGapStartDate: new Date(new Date().getFullYear(), 2, 1),
+      bestEloGapEndDate: new Date(new Date().getFullYear(), 2, 1),
       peakElo: 1560,
     });
   });
