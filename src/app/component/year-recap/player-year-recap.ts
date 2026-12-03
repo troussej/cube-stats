@@ -23,23 +23,21 @@ type DeckColorStat = { colors: string; draftsPlayed: number; matchesPlayed: numb
 })
 export class PlayerYearRecap {
   public player = input.required<string>();
-  public year = input.required<number>();
+  public year = input.required<number | null>();
   public config = inject(ConfigService).config;
   public draftsService = inject(DraftService);
   public playerService = inject(PlayerService);
 
   public selectedYearStats = computed(() => this.getSelectedYearStats(this.player(), this.year()));
 
-  private getSelectedYearStats(player: string, year: number) {
-    const startDate = moment().year(year).startOf('year').toDate();
-    const endDate = moment().year(year).endOf('year').toDate();
+  private getSelectedYearStats(player: string, year: number | null) {
     const drafts = this.draftsService.drafts();
-    const matches = this.getPlayerMatches(player, startDate, endDate);
+    const matches = this.getPlayerMatches(player, year);
     const results = this.getMatchResults(player, matches);
-    const deckColorStats = this.getDeckColorStats(player, startDate, endDate, drafts);
+    const deckColorStats = this.getDeckColorStats(player, year, drafts);
 
     return {
-      draftsAttended: this.getDraftsAttended(player, startDate, endDate, drafts),
+      draftsAttended: this.getDraftsAttended(player, year, drafts),
       matchesPlayed: matches.length,
       ...results,
       winRate: matches.length === 0 ? 0 : Math.round(results.wins / matches.length * 100),
@@ -47,20 +45,24 @@ export class PlayerYearRecap {
       mostPlayedOpponents: this.getMostPlayedOpponents(player, matches),
       bestDeckColors: deckColorStats.best,
       mostDraftedDeckColors: deckColorStats.mostDrafted,
-      ...this.getEloStats(player, startDate, endDate, drafts),
+      ...this.getEloStats(player, year, drafts),
     };
   }
 
-  private getDraftsAttended(player: string, startDate: Date, endDate: Date, drafts: DraftSession[]) {
+  private isInSelectedYear(date: Date, year: number | null) {
+    return year === null || moment(date).year() === year;
+  }
+
+  private getDraftsAttended(player: string, year: number | null, drafts: DraftSession[]) {
     return drafts.filter(draft =>
-      moment(draft.date).isBetween(startDate, endDate, null, '[]') &&
+      this.isInSelectedYear(draft.date, year) &&
       draft.players.some(draftPlayer => draftPlayer.name === player)
     ).length;
   }
 
-  private getPlayerMatches(player: string, startDate: Date, endDate: Date) {
+  private getPlayerMatches(player: string, year: number | null) {
     return this.draftsService.matches().filter(match =>
-      moment(match.date).isBetween(startDate, endDate, null, '[]') &&
+      this.isInSelectedYear(match.date, year) &&
       (match.player1 === player || match.player2 === player)
     );
   }
@@ -125,15 +127,14 @@ export class PlayerYearRecap {
 
   private getDeckColorStats(
     player: string,
-    startDate: Date,
-    endDate: Date,
+    year: number | null,
     drafts: DraftSession[],
   ): { best: DeckColorStat[]; mostDrafted: DeckColorStat[] } {
     const colorResults = new Map<string, DeckColorTotals>();
     const colorOrder = 'WUBRG';
 
     for (const draft of drafts) {
-      if (!moment(draft.date).isBetween(startDate, endDate, null, '[]')) {
+      if (!this.isInSelectedYear(draft.date, year)) {
         continue;
       }
 
@@ -199,14 +200,16 @@ export class PlayerYearRecap {
     };
   }
 
-  private getEloStats(player: string, startDate: Date, endDate: Date, drafts: DraftSession[]) {
+  private getEloStats(player: string, year: number | null, drafts: DraftSession[]) {
+    const startDate = year === null ? undefined : moment().year(year).startOf('year').toDate();
+    const endDate = year === null ? undefined : moment().year(year).endOf('year').toDate();
     const bestEloGap = this.playerService.getBestEloGap(player, startDate, endDate);
     const bestEloGapStartDate = drafts.find(draft => draft.id === bestEloGap.startDraftId)?.date ?? null;
     const bestEloGapEndDate = drafts.find(draft => draft.id === bestEloGap.endDraftId)?.date ?? null;
     const eloChanges = this.playerService.playersElo()
       .filter(change =>
         change.player === player &&
-        moment(change.match.date).isBetween(startDate, endDate, null, '[]')
+        this.isInSelectedYear(change.match.date, year)
       )
       .sort((left, right) =>
         moment(left.match.date).valueOf() - moment(right.match.date).valueOf() ||

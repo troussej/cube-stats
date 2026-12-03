@@ -115,4 +115,24 @@ describe('PlayerYearRecap', () => {
       peakElo: 1560,
     });
   });
+
+  it('includes all years in all-time stats', () => {
+    fixture.componentRef.setInput('year', null);
+
+    expect(fixture.componentInstance.selectedYearStats()).toMatchObject({
+      draftsAttended: 6,
+      matchesPlayed: 7,
+      wins: 4,
+      losses: 2,
+      draws: 1,
+      winRate: 57,
+      gameResults: {
+        games: 18,
+        wins: 10,
+        losses: 8,
+        winRate: 56,
+      },
+      peakElo: 2000,
+    });
+  });
 });

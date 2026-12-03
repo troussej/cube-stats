@@ -66,10 +66,13 @@ export class PlayerService {
             .value();
     }
 
-    public getBestEloGap(player: string, startDate: Date, endDate: Date): BestEloGap {
+    public getBestEloGap(player: string, startDate?: Date, endDate?: Date): BestEloGap {
         const changes = _.chain(this.playersElo())
             .filter({ player })
-            .filter(pe => moment(pe.match.date).isBetween(startDate, endDate, null, '[]'))
+            .filter(pe =>
+                (!startDate || pe.match.date >= startDate) &&
+                (!endDate || pe.match.date <= endDate)
+            )
             .orderBy([pe => pe.match.date, pe => pe.match.round], ['asc', 'asc'])
             .value();
 

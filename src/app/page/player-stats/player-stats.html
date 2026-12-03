@@ -9,8 +9,8 @@
             <div class="flex items-center gap-2 whitespace-nowrap">
                 <label id="player-stats-year-label" for="player-stats-year">Année</label>
                 <p-select inputId="player-stats-year" ariaLabelledBy="player-stats-year-label"
-                    [options]="availableYears()" [ngModel]="selectedYear()" (ngModelChange)="selectedYear.set($event)"
-                    class="w-28">
+                    [options]="availableYears()" optionLabel="label" optionValue="value" [ngModel]="selectedYear()"
+                    (ngModelChange)="selectedYear.set($event)" class="w-28">
                 </p-select>
             </div>
             <div class="flex-1">

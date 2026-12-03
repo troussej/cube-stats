@@ -35,16 +35,22 @@ export class PlayerStats {
   public playerService = inject(PlayerService);
   public draftsService = inject(DraftService);
   public router = inject(Router);
-  public selectedYear = signal(new Date().getFullYear());
-  public availableYears = computed(() => _.chain([
-    ...this.draftsService.drafts().map(draft => moment(draft.date).year()),
-    ...this.draftsService.matches().map(match => moment(match.date).year()),
-    new Date().getFullYear(),
-  ])
-    .uniq()
-    .sortBy()
-    .reverse()
-    .value());
+  public selectedYear = signal<number | null>(new Date().getFullYear());
+  public availableYears = computed(() => {
+    const years = _.chain([
+      ...this.draftsService.drafts().map(draft => moment(draft.date).year()),
+      new Date().getFullYear(),
+    ])
+      .uniq()
+      .sortBy()
+      .reverse()
+      .value();
+
+    return [
+      { label: 'All-time', value: null },
+      ...years.map(year => ({ label: String(year), value: year })),
+    ];
+  });
 
   constructor() {
     this.route.paramMap
@@ -53,12 +59,13 @@ export class PlayerStats {
   }
 
   public draftPlayers = computed(() => {
+    const selectedYear = this.selectedYear();
     return _.chain(this.draftsService.drafts())
       .map(draft => ({ players: draft.players, draft }))
       .flatMap(({ players, draft }) => players.map(player => ({ player, draft })))
       .filter((data) =>
         this.names().includes(data.player.name) &&
-        moment(data.draft.date).year() === this.selectedYear()
+        (selectedYear === null || moment(data.draft.date).year() === selectedYear)
       )
       .map(data => ({
         player: data.player,
