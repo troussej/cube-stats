@@ -1,6 +1,6 @@
-import { Component, inject, model } from '@angular/core';
+import { Component, effect, inject, model, viewChild } from '@angular/core';
 import { ChipModule } from 'primeng/chip';
-import { SelectModule } from 'primeng/select';
+import { Select, SelectModule } from 'primeng/select';
 import { PlayerService } from 'app/service/players.service';
 import { FormsModule } from '@angular/forms';
 @Component({
@@ -12,9 +12,21 @@ import { FormsModule } from '@angular/forms';
 export class PlayerPicker {
 
   names = model<string[]>([]);
+  private select = viewChild<Select>('playerSelect');
 
 
   public playersService = inject(PlayerService);
+
+  constructor() {
+    effect(() => {
+      const names = this.names();
+      const select = this.select();
+
+      if (names.length === 0) {
+        select?.show();
+      }
+    });
+  }
 
   removeItem(event: MouseEvent, name: string) {
     event.stopPropagation();

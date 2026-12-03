@@ -19,9 +19,11 @@
         </div>
     </div>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        @if (names().length > 0) {
         <div class="col-span-1 lg:col-span-1 lg:order-last  ">
             <app-player-elo-chart [players]="names()" [year]="selectedYear()"></app-player-elo-chart>
         </div>
+        }
         <div class="grid col-span-1 lg:col-span-1 gap-4">
             @for(name of names();track name){
             <div class="">
