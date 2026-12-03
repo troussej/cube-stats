@@ -4,7 +4,7 @@
     </h2>
     @let stats = selectedYearStats();
     <dl class="space-y-0 mb-4">
-        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 border-b border-gray-400 pb-3">
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
             <div class="text-center">
                 <dt class="text-gray-600">Drafts</dt>
                 <dd class="text-2xl font-bold">{{ stats.draftsAttended }}</dd>
@@ -30,7 +30,8 @@
                 <dd class="text-2xl font-bold">{{ stats.draws }}</dd>
             </div>
         </div>
-        <div class="flex flex-wrap justify-evenly gap-2 border-b border-gray-400 pb-3 pt-3">
+        <p-divider />
+        <div class="grid grid-cols-1 sm:grid-cols-2 justify-items-center gap-2">
             <div class="text-center">
                 <dt class="text-gray-600">Meilleure progression Elo</dt>
                 @if (stats.bestEloGapStartDate && stats.bestEloGapEndDate) {
@@ -48,10 +49,11 @@
                 <dd class="text-2xl font-bold">{{ stats.peakElo ?? '—' }}</dd>
             </div>
         </div>
-        <div class="text-center border-b border-gray-400 pb-3 pt-3">
+        <p-divider />
+        <div class="text-center">
             <dt class="text-gray-600 mb-2">Adversaires les plus rencontrés</dt>
             @if (stats.mostPlayedOpponents.length > 0) {
-            <dd class="flex flex-wrap items-center justify-evenly gap-2">
+            <dd class="grid grid-cols-1 sm:grid-cols-3 justify-items-center gap-2">
                 @for (opponent of stats.mostPlayedOpponents; track opponent.name) {
                 <div class="flex flex-col items-center">
                     <a class="font-bold mb-1 hover:underline" [routerLink]="['/player', opponent.name]">
@@ -67,18 +69,37 @@
             <dd class="text-2xl font-bold">—</dd>
             }
         </div>
-        <div class="text-center pt-3">
+        <p-divider />
+        <div class="text-center">
             <dt class="text-gray-600 mb-2">Meilleurs couleurs</dt>
             @if (stats.bestDeckColors.length > 0) {
-            <dd class="flex flex-wrap items-center justify-evenly gap-2">
+            <dd class="grid grid-cols-1 sm:grid-cols-3 justify-items-center gap-2">
                 @for (combo of stats.bestDeckColors; track combo.colors) {
                 <div class="flex flex-col items-center gap-1 whitespace-nowrap">
                     <app-deck-tag [deckDescription]="combo.colors" size="xl"></app-deck-tag>
                     <span class="text-sm text-white">
-                        {{ combo.gamesPlayed }} parties · {{ combo.winRate }}%
+                        {{ combo.draftsPlayed }} drafts · {{ combo.winRate }}%
                     </span>
                 </div>
                 }
+            </dd>
+            } @else {
+            <dd class="text-2xl font-bold">—</dd>
+            }
+        </div>
+        <p-divider />
+        <div class="text-center">
+            <dt class="text-gray-600 mb-2">Couleurs les plus draftées</dt>
+            @if (stats.mostDraftedDeckColors.length > 0) {
+            <dd class="grid grid-cols-1 sm:grid-cols-3 justify-items-center gap-2">
+            @for (combo of stats.mostDraftedDeckColors; track combo.colors) {
+            <div class="flex flex-col items-center gap-1 whitespace-nowrap">
+                <app-deck-tag [deckDescription]="combo.colors" size="xl"></app-deck-tag>
+                <span class="text-sm text-white">
+                    {{ combo.draftsPlayed }} drafts · {{ combo.winRate }}%
+                </span>
+            </div>
+            }
             </dd>
             } @else {
             <dd class="text-2xl font-bold">—</dd>

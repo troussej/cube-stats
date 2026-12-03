@@ -7,14 +7,16 @@ import { ConfigService } from 'app/service/config.service';
 import { DraftService } from 'app/service/drafts.service';
 import { PlayerService } from 'app/service/players.service';
 import moment from 'moment';
+import { DividerModule } from 'primeng/divider';
 
 type GameResults = { wins: number; losses: number; draws: number };
 type PlayerGameOutcome = { opponent: string; won: boolean; drawn: boolean };
 type OpponentStat = { name: string; gamesPlayed: number; winRate: number };
-type BestDeckColor = { colors: string; gamesPlayed: number; winRate: number };
+type DeckColorTotals = { draftsPlayed: number; gamesPlayed: number; wins: number };
+type DeckColorStat = { colors: string; draftsPlayed: number; gamesPlayed: number; winRate: number };
 
 @Component({
-  imports: [DatePipe, DeckTag, RouterLink],
+  imports: [DatePipe, DeckTag, RouterLink, DividerModule],
   selector: 'app-player-year-recap',
   templateUrl: './player-year-recap.html',
 })
@@ -33,6 +35,7 @@ export class PlayerYearRecap {
     const drafts = this.draftsService.drafts();
     const games = this.getPlayerGames(player, startDate, endDate);
     const results = this.getGameResults(player, games);
+    const deckColorStats = this.getDeckColorStats(player, startDate, endDate, drafts);
 
     return {
       draftsAttended: this.getDraftsAttended(player, startDate, endDate, drafts),
@@ -40,7 +43,8 @@ export class PlayerYearRecap {
       ...results,
       winRate: games.length === 0 ? 0 : Math.round(results.wins / games.length * 100),
       mostPlayedOpponents: this.getMostPlayedOpponents(player, games),
-      bestDeckColors: this.getBestDeckColors(player, startDate, endDate, drafts),
+      bestDeckColors: deckColorStats.best,
+      mostDraftedDeckColors: deckColorStats.mostDrafted,
       ...this.getEloStats(player, startDate, endDate, drafts),
     };
   }
@@ -99,13 +103,13 @@ export class PlayerYearRecap {
       }));
   }
 
-  private getBestDeckColors(
+  private getDeckColorStats(
     player: string,
     startDate: Date,
     endDate: Date,
     drafts: DraftSession[],
-  ): BestDeckColor[] {
-    const colorResults = new Map<string, { gamesPlayed: number; wins: number }>();
+  ): { best: DeckColorStat[]; mostDrafted: DeckColorStat[] } {
+    const colorResults = new Map<string, DeckColorTotals>();
     const colorOrder = 'WUBRG';
 
     for (const draft of drafts) {
@@ -127,24 +131,40 @@ export class PlayerYearRecap {
       const colors = [...new Set(mainColors.toUpperCase())]
         .sort((left, right) => colorOrder.indexOf(left) - colorOrder.indexOf(right))
         .join('');
-      const result = colorResults.get(colors) ?? { gamesPlayed: 0, wins: 0 };
+      const result = colorResults.get(colors) ?? { draftsPlayed: 0, gamesPlayed: 0, wins: 0 };
+      result.draftsPlayed++;
       result.gamesPlayed += gamesPlayed;
       result.wins += draftPlayer.wins;
       colorResults.set(colors, result);
     }
 
-    return [...colorResults.entries()]
-      .sort(([leftColors, leftStats], [rightColors, rightStats]) =>
-        rightStats.wins / rightStats.gamesPlayed - leftStats.wins / leftStats.gamesPlayed ||
-        rightStats.gamesPlayed - leftStats.gamesPlayed ||
-        leftColors.localeCompare(rightColors)
-      )
-      .slice(0, 3)
-      .map(([colors, stats]) => ({
-        colors,
-        gamesPlayed: stats.gamesPlayed,
-        winRate: Math.round(stats.wins / stats.gamesPlayed * 100),
-      }));
+    const combos = [...colorResults.entries()];
+    const toDeckColorStat = ([colors, stats]: [string, DeckColorTotals]): DeckColorStat => ({
+      colors,
+      draftsPlayed: stats.draftsPlayed,
+      gamesPlayed: stats.gamesPlayed,
+      winRate: Math.round(stats.wins / stats.gamesPlayed * 100),
+    });
+
+    return {
+      best: [...combos]
+        .sort(([leftColors, leftStats], [rightColors, rightStats]) =>
+          rightStats.wins / rightStats.gamesPlayed - leftStats.wins / leftStats.gamesPlayed ||
+          rightStats.gamesPlayed - leftStats.gamesPlayed ||
+          leftColors.localeCompare(rightColors)
+        )
+        .slice(0, 3)
+        .map(toDeckColorStat),
+      mostDrafted: [...combos]
+        .sort(([leftColors, leftStats], [rightColors, rightStats]) =>
+          rightStats.draftsPlayed - leftStats.draftsPlayed ||
+          rightStats.gamesPlayed - leftStats.gamesPlayed ||
+          rightStats.wins / rightStats.gamesPlayed - leftStats.wins / leftStats.gamesPlayed ||
+          leftColors.localeCompare(rightColors)
+        )
+        .slice(0, 3)
+        .map(toDeckColorStat),
+    };
   }
 
   private getPlayerGameOutcome(player: string, game: Game): PlayerGameOutcome {

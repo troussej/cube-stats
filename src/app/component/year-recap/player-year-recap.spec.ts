@@ -33,6 +33,9 @@ describe('PlayerYearRecap', () => {
               new DraftSession('fourth-combo', new Date(currentYear, 6, 1), [
                 new DraftPlayer('Alice', 'RG(U)', '', 0, 1, 0),
               ]),
+              new DraftSession('second-wu', new Date(currentYear, 7, 1), [
+                new DraftPlayer('Alice', 'WU(G)', '', 0, 2, 0),
+              ]),
               new DraftSession('other-player', new Date(currentYear, 3, 1), [new DraftPlayer('Bob', 'Deck')]),
               new DraftSession('previous', new Date(currentYear - 1, 2, 1), [new DraftPlayer('Alice', 'Deck')]),
             ]),
@@ -73,7 +76,7 @@ describe('PlayerYearRecap', () => {
 
   it('shows current-year attendance, results, and best base deck colors only', () => {
     expect(fixture.componentInstance.selectedYearStats()).toEqual({
-      draftsAttended: 4,
+      draftsAttended: 5,
       gamesPlayed: 6,
       wins: 3,
       losses: 2,
@@ -85,9 +88,14 @@ describe('PlayerYearRecap', () => {
         { name: 'Dani', gamesPlayed: 1, winRate: 0 },
       ],
       bestDeckColors: [
-        { colors: 'WU', gamesPlayed: 4, winRate: 50 },
         { colors: 'UG', gamesPlayed: 2, winRate: 50 },
+        { colors: 'WU', gamesPlayed: 6, winRate: 33 },
         { colors: 'BR', gamesPlayed: 2, winRate: 0 },
+      ],
+      mostDraftedDeckColors: [
+        { colors: 'WU', draftsPlayed: 2, gamesPlayed: 6, winRate: 33 },
+        { colors: 'UG', draftsPlayed: 1, gamesPlayed: 2, winRate: 50 },
+        { colors: 'BR', draftsPlayed: 1, gamesPlayed: 2, winRate: 0 },
       ],
       bestEloGap: {
         gap: 60,
