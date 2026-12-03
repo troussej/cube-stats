@@ -4,13 +4,23 @@
             <svg data-p-icon="home"></svg>
             Retour
         </button>
-        <div class="w-full">
-            <app-player-picker [names]="names()" (namesChange)="changePlayer($event)"></app-player-picker>
+        <div class="w-full flex items-center gap-2">
+
+            <div class="flex items-center gap-2 whitespace-nowrap">
+                <label id="player-stats-year-label" for="player-stats-year">Année</label>
+                <p-select inputId="player-stats-year" ariaLabelledBy="player-stats-year-label"
+                    [options]="availableYears()" [ngModel]="selectedYear()"
+                    (ngModelChange)="selectedYear.set($event)" class="w-28">
+                </p-select>
+            </div>
+            <div class="flex-1">
+                <app-player-picker [names]="names()" (namesChange)="changePlayer($event)"></app-player-picker>
+            </div>
         </div>
     </div>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="col-span-1 lg:col-span-1 lg:order-last  ">
-            <app-player-elo-chart [players]="names()"></app-player-elo-chart>
+            <app-player-elo-chart [players]="names()" [year]="selectedYear()"></app-player-elo-chart>
         </div>
         <div class="grid col-span-1 lg:col-span-1 gap-4">
             @for(name of names();track name){
@@ -18,7 +28,7 @@
                 <p-panel>
 
                     <ng-content #content>
-                        <app-player-year-recap [player]="name"></app-player-year-recap>
+                        <app-player-year-recap [player]="name" [year]="selectedYear()"></app-player-year-recap>
                         <p-fieldset legend="Parties" [toggleable]="true" [collapsed]="true">
                             <p-table [value]="draftPlayers()[name]" size="small" [sortField]="'date'" [sortOrder]="-1">
                                 <ng-template #header>

@@ -8,6 +8,7 @@ import { Play } from '@primeicons/angular';
 import { PlayerService } from 'app/service/players.service';
 import { Debug } from 'app/component/debug/debug';
 import { PlayerEloChange } from 'app/model/model';
+import moment from 'moment';
 
 @Component({
   imports: [BaseChartDirective, Debug],
@@ -20,8 +21,17 @@ export class PlayerEloChart {
   public playerService = inject(PlayerService);
 
   public players = input.required<string[]>();
+  public year = input<number | null>(null);
 
   public plugins: ChartConfiguration['plugins'] = [];
+
+  private draftsForYear = computed(() => {
+    const year = this.year();
+    return _.chain(this.draftStoreService.drafts())
+      .filter(draft => year === null || moment(draft.date).year() === year)
+      .orderBy(['date'], ['asc'])
+      .value();
+  });
 
   options = computed<ChartConfiguration['options']>(() => {
     return {
@@ -50,21 +60,14 @@ export class PlayerEloChart {
   });
 
   public dateLabels = computed<string[]>(() => {
-    return _.chain(this.draftStoreService.drafts())
-      .orderBy(['date'], ['asc'])
-      .map(draft => draft.id)
-
-      .value();
+    return this.draftsForYear().map(draft => draft.id);
   });
 
   public buildEloData = computed<(name: string) => number[]>(() => {
 
     return (name: string) => {
 
-      const dates = _.chain(this.draftStoreService.drafts())
-        .orderBy(['date'], ['asc'])
-        .map(draft => draft.date.toLocaleDateString())
-        .value();
+      const dates = this.draftsForYear().map(draft => draft.date.toLocaleDateString());
 
       const dateToElo = _.chain(this.playerService.playersElo())
         .filter({ player: name })

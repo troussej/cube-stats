@@ -53,11 +53,12 @@ describe('PlayerYearRecap', () => {
 
     fixture = TestBed.createComponent(PlayerYearRecap);
     fixture.componentRef.setInput('player', 'Alice');
+    fixture.componentRef.setInput('year', currentYear);
     await fixture.whenStable();
   });
 
   it('shows current-year attendance, results, and win rate only', () => {
-    expect(fixture.componentInstance.currentYearStats()).toEqual({
+    expect(fixture.componentInstance.selectedYearStats()).toEqual({
       draftsAttended: 1,
       gamesPlayed: 3,
       wins: 1,

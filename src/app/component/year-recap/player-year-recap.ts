@@ -11,14 +11,14 @@ import moment from 'moment';
 })
 export class PlayerYearRecap {
   public player = input.required<string>();
+  public year = input.required<number>();
   public draftsService = inject(DraftService);
   public playerService = inject(PlayerService);
-  public currentYear = new Date().getFullYear();
 
-  public currentYearStats = computed(() => {
+  public selectedYearStats = computed(() => {
     const player = this.player();
-    const startYear = moment().year(this.currentYear).startOf('year');
-    const endYear = moment().year(this.currentYear).endOf('year');
+    const startYear = moment().year(this.year()).startOf('year');
+    const endYear = moment().year(this.year()).endOf('year');
 
     const drafts = this.draftsService.drafts();
     const draftsAttended = drafts.filter(draft =>

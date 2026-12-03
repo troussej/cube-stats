@@ -1,11 +1,13 @@
-import { Component, computed, inject, model } from '@angular/core';
+import { Component, computed, inject, model, signal } from '@angular/core';
 import { ButtonDirective } from 'primeng/button';
 import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PlayerService } from '../../service/players.service';
 import { DraftService } from '../../service/drafts.service';
 import { Panel, PanelModule } from "primeng/panel";
 import { FieldsetModule } from 'primeng/fieldset';
+import { SelectModule } from 'primeng/select';
 import { PlayerEloChart } from "app/component/chart/player-elo-chart/player-elo-chart";
 import { SortableColumn, TableModule } from 'primeng/table';
 import _ from 'lodash';
@@ -15,9 +17,10 @@ import { PlayerPicker } from "app/component/player-picker/player-picker";
 import { Home } from '@primeicons/angular';
 import { DraftPlayer } from 'app/model/model';
 import { PlayerYearRecap } from 'app/component/year-recap/player-year-recap';
+import moment from 'moment';
 
 @Component({
-  imports: [PanelModule, FieldsetModule, PlayerEloChart, TableModule, DatePipe, DeckTag, EloChange, SortableColumn, PlayerPicker, ButtonDirective, Home, PlayerYearRecap],
+  imports: [PanelModule, FieldsetModule, SelectModule, PlayerEloChart, TableModule, DatePipe, FormsModule, DeckTag, EloChange, SortableColumn, PlayerPicker, ButtonDirective, Home, PlayerYearRecap],
   selector: 'app-player-stats',
   styleUrl: './player-stats.css',
   templateUrl: './player-stats.html',
@@ -31,6 +34,16 @@ export class PlayerStats {
   public playerService = inject(PlayerService);
   public draftsService = inject(DraftService);
   public router = inject(Router);
+  public selectedYear = signal(new Date().getFullYear());
+  public availableYears = computed(() => _.chain([
+    ...this.draftsService.drafts().map(draft => moment(draft.date).year()),
+    ...this.draftsService.games().map(game => moment(game.date).year()),
+    new Date().getFullYear(),
+  ])
+    .uniq()
+    .sortBy()
+    .reverse()
+    .value());
 
   constructor() {
     this.names.set(!_.isNil(this.route.snapshot.paramMap.get('name')) ? this.route.snapshot.paramMap.get('name')?.split(',')! : []);
@@ -40,7 +53,10 @@ export class PlayerStats {
     return _.chain(this.draftsService.drafts())
       .map(draft => ({ players: draft.players, draft }))
       .flatMap(({ players, draft }) => players.map(player => ({ player, draft })))
-      .filter((data) => this.names().includes(data.player.name))
+      .filter((data) =>
+        this.names().includes(data.player.name) &&
+        moment(data.draft.date).year() === this.selectedYear()
+      )
       .map(data => ({
         player: data.player,
         draftId: data.draft.id,
