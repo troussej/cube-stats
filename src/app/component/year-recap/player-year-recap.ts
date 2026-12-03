@@ -10,10 +10,13 @@ import moment from 'moment';
 import { DividerModule } from 'primeng/divider';
 
 type GameResults = { wins: number; losses: number; draws: number };
+type PartyResults = GameResults & { parties: number; winRate: number };
 type PlayerGameOutcome = { opponent: string; won: boolean; drawn: boolean };
 type OpponentStat = { name: string; gamesPlayed: number; winRate: number };
 type DeckColorTotals = { draftsPlayed: number; gamesPlayed: number; wins: number };
 type DeckColorStat = { colors: string; draftsPlayed: number; gamesPlayed: number; winRate: number };
+
+const GAMES_PER_MATCH = 3;
 
 @Component({
   imports: [DatePipe, DeckTag, RouterLink, DividerModule],
@@ -42,6 +45,7 @@ export class PlayerYearRecap {
       gamesPlayed: games.length,
       ...results,
       winRate: games.length === 0 ? 0 : Math.round(results.wins / games.length * 100),
+      partyResults: this.getSubGamesResults(player, games),
       mostPlayedOpponents: this.getMostPlayedOpponents(player, games),
       bestDeckColors: deckColorStats.best,
       mostDraftedDeckColors: deckColorStats.mostDrafted,
@@ -76,6 +80,26 @@ export class PlayerYearRecap {
 
       return totals;
     }, { wins: 0, losses: 0, draws: 0 });
+  }
+
+  private getSubGamesResults(player: string, games: Game[]): PartyResults {
+    const results = games.reduce((totals, game) => {
+      const playerIsFirst = game.player1 === player;
+      const wins = playerIsFirst ? game.score1 : game.score2;
+      const losses = playerIsFirst ? game.score2 : game.score1;
+
+      totals.wins += wins;
+      totals.losses += losses;
+      totals.draws += GAMES_PER_MATCH - wins - losses;
+      return totals;
+    }, { wins: 0, losses: 0, draws: 0 });
+    const parties = games.length * GAMES_PER_MATCH;
+
+    return {
+      ...results,
+      parties,
+      winRate: parties === 0 ? 0 : Math.round(results.wins / parties * 100),
+    };
   }
 
   private getMostPlayedOpponents(player: string, games: Game[]): OpponentStat[] {

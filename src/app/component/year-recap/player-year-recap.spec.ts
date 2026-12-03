@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { DraftPlayer, DraftSession, Game, PlayerEloChange } from 'app/model/model';
 import { DraftService } from 'app/service/drafts.service';
 import { PlayerService } from 'app/service/players.service';
@@ -17,6 +18,7 @@ describe('PlayerYearRecap', () => {
     await TestBed.configureTestingModule({
       imports: [PlayerYearRecap],
       providers: [
+        provideRouter([]),
         {
           provide: DraftService,
           useValue: {
@@ -82,15 +84,22 @@ describe('PlayerYearRecap', () => {
       losses: 2,
       draws: 1,
       winRate: 50,
+      partyResults: {
+        parties: 18,
+        wins: 8,
+        losses: 7,
+        draws: 3,
+        winRate: 44,
+      },
       mostPlayedOpponents: [
         { name: 'Bob', gamesPlayed: 3, winRate: 33 },
         { name: 'Charlie', gamesPlayed: 1, winRate: 100 },
         { name: 'Dani', gamesPlayed: 1, winRate: 0 },
       ],
       bestDeckColors: [
-        { colors: 'UG', gamesPlayed: 2, winRate: 50 },
-        { colors: 'WU', gamesPlayed: 6, winRate: 33 },
-        { colors: 'BR', gamesPlayed: 2, winRate: 0 },
+        { colors: 'UG', draftsPlayed: 1, gamesPlayed: 2, winRate: 50 },
+        { colors: 'WU', draftsPlayed: 2, gamesPlayed: 6, winRate: 33 },
+        { colors: 'BR', draftsPlayed: 1, gamesPlayed: 2, winRate: 0 },
       ],
       mostDraftedDeckColors: [
         { colors: 'WU', draftsPlayed: 2, gamesPlayed: 6, winRate: 33 },
