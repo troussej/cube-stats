@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { PlayerService } from '../../service/players.service';
 import { DraftService } from '../../service/drafts.service';
 import { Panel, PanelModule } from "primeng/panel";
+import { FieldsetModule } from 'primeng/fieldset';
 import { PlayerEloChart } from "app/component/chart/player-elo-chart/player-elo-chart";
 import { SortableColumn, TableModule } from 'primeng/table';
 import _ from 'lodash';
@@ -13,9 +14,10 @@ import { EloChange } from "app/component/elo-change/elo-change";
 import { PlayerPicker } from "app/component/player-picker/player-picker";
 import { Home } from '@primeicons/angular';
 import { DraftPlayer } from 'app/model/model';
+import { PlayerYearRecap } from 'app/component/year-recap/player-year-recap';
 
 @Component({
-  imports: [PanelModule, PlayerEloChart, TableModule, DatePipe, DeckTag, EloChange, SortableColumn, PlayerPicker, ButtonDirective, Home],
+  imports: [PanelModule, FieldsetModule, PlayerEloChart, TableModule, DatePipe, DeckTag, EloChange, SortableColumn, PlayerPicker, ButtonDirective, Home, PlayerYearRecap],
   selector: 'app-player-stats',
   styleUrl: './player-stats.css',
   templateUrl: './player-stats.html',
