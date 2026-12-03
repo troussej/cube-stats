@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { DraftPlayer, DraftSession, Game, PlayerEloChange } from 'app/model/model';
+import { DraftPlayer, DraftSession, Match, PlayerEloChange } from 'app/model/model';
 import { DraftService } from 'app/service/drafts.service';
 import { PlayerService } from 'app/service/players.service';
 import { PlayerYearRecap } from './player-year-recap';
@@ -11,9 +11,9 @@ describe('PlayerYearRecap', () => {
 
   beforeEach(async () => {
     const currentYear = new Date().getFullYear();
-    const firstEloGame = new Game(1, 'Alice', 'Bob', 2, 1, new Date(currentYear, 1, 1), 'current');
-    const lastEloGame = new Game(2, 'Alice', 'Bob', 2, 1, new Date(currentYear, 8, 1), 'current');
-    const previousEloGame = new Game(3, 'Alice', 'Bob', 2, 1, new Date(currentYear - 1, 8, 1), 'previous');
+    const firstEloMatch = new Match(1, 'Alice', 'Bob', 2, 1, new Date(currentYear, 1, 1), 'current');
+    const lastEloMatch = new Match(2, 'Alice', 'Bob', 2, 1, new Date(currentYear, 8, 1), 'current');
+    const previousEloMatch = new Match(3, 'Alice', 'Bob', 2, 1, new Date(currentYear - 1, 8, 1), 'previous');
 
     await TestBed.configureTestingModule({
       imports: [PlayerYearRecap],
@@ -41,14 +41,14 @@ describe('PlayerYearRecap', () => {
               new DraftSession('other-player', new Date(currentYear, 3, 1), [new DraftPlayer('Bob', 'Deck')]),
               new DraftSession('previous', new Date(currentYear - 1, 2, 1), [new DraftPlayer('Alice', 'Deck')]),
             ]),
-            games: signal([
-              new Game(1, 'Alice', 'Bob', 2, 1, new Date(currentYear, 2, 1), 'current'),
-              new Game(2, 'Bob', 'Alice', 1, 1, new Date(currentYear, 2, 1), 'current'),
-              new Game(3, 'Alice', 'Bob', 1, 2, new Date(currentYear, 2, 1), 'current'),
-              new Game(4, 'Alice', 'Charlie', 2, 1, new Date(currentYear, 2, 1), 'current'),
-              new Game(5, 'Alice', 'Dani', 0, 2, new Date(currentYear, 2, 1), 'current'),
-              new Game(6, 'Alice', 'Erin', 2, 0, new Date(currentYear, 2, 1), 'current'),
-              new Game(1, 'Alice', 'Bob', 2, 1, new Date(currentYear - 1, 2, 1), 'previous'),
+            matches: signal([
+              new Match(1, 'Alice', 'Bob', 2, 1, new Date(currentYear, 2, 1), 'current'),
+              new Match(2, 'Bob', 'Alice', 1, 1, new Date(currentYear, 2, 1), 'current'),
+              new Match(3, 'Alice', 'Bob', 1, 2, new Date(currentYear, 2, 1), 'current'),
+              new Match(4, 'Alice', 'Charlie', 2, 1, new Date(currentYear, 2, 1), 'current'),
+              new Match(5, 'Alice', 'Dani', 0, 2, new Date(currentYear, 2, 1), 'current'),
+              new Match(6, 'Alice', 'Erin', 2, 0, new Date(currentYear, 2, 1), 'current'),
+              new Match(1, 'Alice', 'Bob', 2, 1, new Date(currentYear - 1, 2, 1), 'previous'),
             ]),
           },
         },
@@ -61,9 +61,9 @@ describe('PlayerYearRecap', () => {
               endDraftId: 'current',
             }),
             playersElo: signal([
-              new PlayerEloChange('Alice', 1560, 1510, lastEloGame),
-              new PlayerEloChange('Alice', 1510, 1500, firstEloGame),
-              new PlayerEloChange('Alice', 2000, 1950, previousEloGame),
+              new PlayerEloChange('Alice', 1560, 1510, lastEloMatch),
+              new PlayerEloChange('Alice', 1510, 1500, firstEloMatch),
+              new PlayerEloChange('Alice', 2000, 1950, previousEloMatch),
             ]),
           },
         },
@@ -79,7 +79,7 @@ describe('PlayerYearRecap', () => {
   it('shows current-year attendance, results, and best base deck colors only', () => {
     expect(fixture.componentInstance.selectedYearStats()).toEqual({
       draftsAttended: 5,
-      gamesPlayed: 6,
+      matchesPlayed: 6,
       wins: 3,
       losses: 2,
       draws: 1,
@@ -92,19 +92,19 @@ describe('PlayerYearRecap', () => {
         winRate: 44,
       },
       mostPlayedOpponents: [
-        { name: 'Bob', gamesPlayed: 3, winRate: 33 },
-        { name: 'Charlie', gamesPlayed: 1, winRate: 100 },
-        { name: 'Dani', gamesPlayed: 1, winRate: 0 },
+        { name: 'Bob', matchesPlayed: 3, winRate: 33 },
+        { name: 'Charlie', matchesPlayed: 1, winRate: 100 },
+        { name: 'Dani', matchesPlayed: 1, winRate: 0 },
       ],
       bestDeckColors: [
-        { colors: 'UG', draftsPlayed: 1, gamesPlayed: 2, winRate: 50 },
-        { colors: 'WU', draftsPlayed: 2, gamesPlayed: 6, winRate: 33 },
-        { colors: 'BR', draftsPlayed: 1, gamesPlayed: 2, winRate: 0 },
+        { colors: 'UG', draftsPlayed: 1, matchesPlayed: 2, winRate: 50 },
+        { colors: 'WU', draftsPlayed: 2, matchesPlayed: 6, winRate: 33 },
+        { colors: 'BR', draftsPlayed: 1, matchesPlayed: 2, winRate: 0 },
       ],
       mostDraftedDeckColors: [
-        { colors: 'WU', draftsPlayed: 2, gamesPlayed: 6, winRate: 33 },
-        { colors: 'UG', draftsPlayed: 1, gamesPlayed: 2, winRate: 50 },
-        { colors: 'BR', draftsPlayed: 1, gamesPlayed: 2, winRate: 0 },
+        { colors: 'WU', draftsPlayed: 2, matchesPlayed: 6, winRate: 33 },
+        { colors: 'UG', draftsPlayed: 1, matchesPlayed: 2, winRate: 50 },
+        { colors: 'BR', draftsPlayed: 1, matchesPlayed: 2, winRate: 0 },
       ],
       bestEloGap: {
         gap: 60,

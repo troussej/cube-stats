@@ -8,7 +8,7 @@ import { FormsModule } from '@angular/forms';
 import { BestEloPodium } from './best-elo-podium';
 import { MaxEloPodium } from './max-elo-podium';
 import { EloGapPodium } from './elo-gap-podium';
-import { BestChangeOneGamePodium } from './best-change-one-game-podium';
+import { BestChangeOneMatchPodium } from './best-change-one-match-podium';
 import { BestChangeOneDraftPodium } from './best-change-one-draft-podium';
 import { MaxDraftAttendancePodium } from './max-draft-attendance-podium';
 import { BestWinratePodium } from './best-winrate-podium';
@@ -23,7 +23,7 @@ import moment from 'moment';
     BestEloPodium,
     MaxEloPodium,
     EloGapPodium,
-    BestChangeOneGamePodium,
+    BestChangeOneMatchPodium,
     BestChangeOneDraftPodium,
     MaxDraftAttendancePodium,
     BestWinratePodium,
@@ -41,7 +41,7 @@ export class YearRecap {
   public year = input.required<number>();
   public actif = model<boolean>(true);
 
-  public yearStats = computed<{ playerCount: number; draftCount: number; gameCount: number; boosterCount: number }>(() => {
+  public yearStats = computed<{ playerCount: number; draftCount: number; matchCount: number; boosterCount: number }>(() => {
     const startYear = moment().year(this.year()).startOf('year');
     const endYear = moment().year(this.year()).endOf('year');
     const cutoffDate = this.actif()
@@ -52,8 +52,8 @@ export class YearRecap {
       moment(draft.date).isBetween(startYear, endYear, null, '[]')
     );
 
-    const gamesInYear = _.filter(this.draftsService.games(), game =>
-      moment(game.date).isBetween(startYear, endYear, null, '[]')
+    const matchesInYear = _.filter(this.draftsService.matches(), match =>
+      moment(match.date).isBetween(startYear, endYear, null, '[]')
     );
 
     const playersInYear = this.playersService.playersActifs(cutoffDate.toDate(), endYear.toDate());
@@ -66,7 +66,7 @@ export class YearRecap {
     return {
       playerCount: playersInYear.length,
       draftCount: draftsInYear.length,
-      gameCount: gamesInYear.length,
+      matchCount: matchesInYear.length,
       boosterCount
     };
   });

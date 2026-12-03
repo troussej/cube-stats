@@ -35,7 +35,7 @@ export class ArchetypeStats {
 
   public archetypesData = computed(() => {
 
-    const res: { archetypes: { [type: string]: { wins: 0, games: 0 } }, total: number } = { archetypes: {}, total: 0 };
+    const res: { archetypes: { [type: string]: { wins: 0, matches: 0 } }, total: number } = { archetypes: {}, total: 0 };
 
     return _.chain(this.draftService.drafts())
       .filter(d => !this.actif() || moment(d.date).isAfter(this.cutoffDate))
@@ -44,16 +44,16 @@ export class ArchetypeStats {
       .map(p => ({
         archetypes: this.extractArchetypes(p.deck),
         wins: p.wins,
-        games: p.wins + p.losses + p.draws,
+        matches: p.wins + p.losses + p.draws,
       }))
       .reduce((acc, curr) => {
         curr.archetypes.forEach(archetype => {
           if (!acc.archetypes[archetype]) {
-            acc.archetypes[archetype] = { wins: 0, games: 0 };
+            acc.archetypes[archetype] = { wins: 0, matches: 0 };
           }
           acc.archetypes[archetype].wins += curr.wins;
-          acc.archetypes[archetype].games += curr.games;
-          acc.total += curr.games;
+          acc.archetypes[archetype].matches += curr.matches;
+          acc.total += curr.matches;
         });
         return acc;
       }, res)
@@ -82,8 +82,8 @@ export class ArchetypeStats {
     const data = _.chain(this.archetypesData().archetypes)
       .map((d, archetype) => ({
         archetype,
-        occurences: d.games,
-        winrate: d.games > 0 ? Math.round((d.wins / d.games) * 100) : 0,
+        occurences: d.matches,
+        winrate: d.matches > 0 ? Math.round((d.wins / d.matches) * 100) : 0,
       }))
       .sortBy(this.sortOrder(), 'asc')
       .value();

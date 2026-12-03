@@ -28,7 +28,7 @@ export class BestEloPodium {
 
     return _.chain(activePlayers)
       .map(player => ({ player, lastElo: this.playersService.getLatestElo(player) }))
-      .filter(data => moment(data.lastElo?.game.date).isAfter(startYear))
+      .filter(data => moment(data.lastElo?.match.date).isAfter(startYear))
       .map(data => ({ player: data.player, elo: data.lastElo?.elo }))
       .filter(data => !_.isNil(data.elo))
       .orderBy(['elo'], ['desc'])

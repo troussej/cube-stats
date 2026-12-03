@@ -1,5 +1,5 @@
 import { inject, Service, signal, WritableSignal } from "@angular/core";
-import { DraftPlayer, DraftSession, Game, PlayerEloChange } from "../model/model";
+import { DraftPlayer, DraftSession, Match, PlayerEloChange } from "../model/model";
 import _, { String } from "lodash";
 import { ConfigService } from "./config.service";
 import moment from "moment";
@@ -10,7 +10,7 @@ export interface BestEloGap {
     endDraftId: string | null;
 }
 
-const FAKE_GAME = new Game(0, '', '', 0, 0, new Date(), '');
+const FAKE_MATCH = new Match(0, '', '', 0, 0, new Date(), '');
 
 @Service()
 export class PlayerService {
@@ -30,11 +30,11 @@ export class PlayerService {
         this.playersElo.update(playersElo => [...playersElo, playerElo]);
     }
 
-    public updatePlayerElo(player: string, elo: number, game: Game): PlayerEloChange {
+    public updatePlayerElo(player: string, elo: number, match: Match): PlayerEloChange {
         //if date is more recent than the latest elo for the player, add a new PlayerElo entry
         const latestElo = this.getLatestElo(player);
-        const playerElo = new PlayerEloChange(player, elo, latestElo?.elo ?? this.config.defaultElo, game);
-        if (!latestElo || playerElo.game.date > latestElo.game.date || (playerElo.game.date >= latestElo.game.date && playerElo.game.round > latestElo.game.round)) {
+        const playerElo = new PlayerEloChange(player, elo, latestElo?.elo ?? this.config.defaultElo, match);
+        if (!latestElo || playerElo.match.date > latestElo.match.date || (playerElo.match.date >= latestElo.match.date && playerElo.match.round > latestElo.match.round)) {
             this.addPlayerElo(playerElo);
         }
         return playerElo;
@@ -43,7 +43,7 @@ export class PlayerService {
     public getLatestElo(player: string): PlayerEloChange | null {
         return _.chain(this.playersElo())
             .filter({ player })
-            .sortBy(pe => pe.game.date)
+            .sortBy(pe => pe.match.date)
             .last()
             .value();
     }
@@ -51,7 +51,7 @@ export class PlayerService {
     public getMaxElo(player: string, startDate: Date, endDate: Date): PlayerEloChange | null {
         return _.chain(this.playersElo())
             .filter({ player })
-            .filter(pe => moment(pe.game.date).isBetween(startDate, endDate, null, '[]'))
+            .filter(pe => moment(pe.match.date).isBetween(startDate, endDate, null, '[]'))
             .sortBy(pe => pe.elo)
             .last()
             .value();
@@ -60,7 +60,7 @@ export class PlayerService {
     public getMinElo(player: string, startDate: Date, endDate: Date): PlayerEloChange | null {
         return _.chain(this.playersElo())
             .filter({ player })
-            .filter(pe => moment(pe.game.date).isBetween(startDate, endDate, null, '[]'))
+            .filter(pe => moment(pe.match.date).isBetween(startDate, endDate, null, '[]'))
             .sortBy(pe => pe.elo)
             .first()
             .value();
@@ -69,8 +69,8 @@ export class PlayerService {
     public getBestEloGap(player: string, startDate: Date, endDate: Date): BestEloGap {
         const changes = _.chain(this.playersElo())
             .filter({ player })
-            .filter(pe => moment(pe.game.date).isBetween(startDate, endDate, null, '[]'))
-            .orderBy([pe => pe.game.date, pe => pe.game.round], ['asc', 'asc'])
+            .filter(pe => moment(pe.match.date).isBetween(startDate, endDate, null, '[]'))
+            .orderBy([pe => pe.match.date, pe => pe.match.round], ['asc', 'asc'])
             .value();
 
         if (changes.length === 0) {
@@ -78,7 +78,7 @@ export class PlayerService {
         }
 
         const eloValues = [changes[0].oldElo, ...changes.map(change => change.elo)];
-        const draftIds = [changes[0].game.draftId, ...changes.map(change => change.game.draftId)];
+        const draftIds = [changes[0].match.draftId, ...changes.map(change => change.match.draftId)];
         const localMinimumIndexes = [0];
 
         for (let index = 1; index < eloValues.length - 1; index++) {
@@ -114,11 +114,11 @@ export class PlayerService {
         };
     }
 
-    public getBestChangeOneGame(player: string, startDate: Date, endDate: Date): PlayerEloChange {
+    public getBestChangeOneMatch(player: string, startDate: Date, endDate: Date): PlayerEloChange {
 
         return _.chain(this.playersElo())
             .filter({ player })
-            .filter(pe => moment(pe.game.date).isBetween(startDate, endDate, null, '[]'))
+            .filter(pe => moment(pe.match.date).isBetween(startDate, endDate, null, '[]'))
             .sortBy(pe => pe.elo - pe.oldElo)
             .last()
             .value();
@@ -128,8 +128,8 @@ export class PlayerService {
 
         return _.chain(this.playersElo())
             .filter({ player })
-            .filter(pe => moment(pe.game.date).isBetween(startDate, endDate, null, '[]'))
-            .groupBy(pe => pe.game.draftId)
+            .filter(pe => moment(pe.match.date).isBetween(startDate, endDate, null, '[]'))
+            .groupBy(pe => pe.match.draftId)
             .map((group, draftId) => {
                 const min = _.minBy(group, pe => pe.oldElo)?.oldElo;
                 const max = _.maxBy(group, pe => pe.elo)?.elo;
@@ -171,21 +171,21 @@ export class PlayerService {
 
     public totalEloChange(player: string, draftSession: DraftSession) {
 
-        const changes = _.chain(draftSession.games)
-            .filter(game => game.player1 === player || game.player2 === player)
-            .map(game => game.player1 === player ?
-                { eloChange: game.eloChange1, round: game.round } : { eloChange: game.eloChange2, round: game.round })
+        const changes = _.chain(draftSession.matches)
+            .filter(match => match.player1 === player || match.player2 === player)
+            .map(match => match.player1 === player ?
+                { eloChange: match.eloChange1, round: match.round } : { eloChange: match.eloChange2, round: match.round })
 
             .value();
 
         const before = _.minBy(changes, 'round')?.eloChange?.oldElo ?? 0;
         const after = _.maxBy(changes, 'round')?.eloChange?.elo ?? 0;
-        return new PlayerEloChange(player, after, before, FAKE_GAME);
+        return new PlayerEloChange(player, after, before, FAKE_MATCH);
     }
 
     public playersActifs(startDate: Date, endDate: Date): string[] {
         return _.chain(this.playersElo())
-            .filter(pe => moment(pe.game.date).isBetween(startDate, endDate, null, '[]'))
+            .filter(pe => moment(pe.match.date).isBetween(startDate, endDate, null, '[]'))
             .map(pe => pe.player)
             .uniq()
             .sort()

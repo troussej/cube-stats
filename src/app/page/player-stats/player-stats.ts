@@ -38,7 +38,7 @@ export class PlayerStats {
   public selectedYear = signal(new Date().getFullYear());
   public availableYears = computed(() => _.chain([
     ...this.draftsService.drafts().map(draft => moment(draft.date).year()),
-    ...this.draftsService.games().map(game => moment(game.date).year()),
+    ...this.draftsService.matches().map(match => moment(match.date).year()),
     new Date().getFullYear(),
   ])
     .uniq()

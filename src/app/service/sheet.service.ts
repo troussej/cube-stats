@@ -6,7 +6,7 @@ import * as Papa from 'papaparse';
 import * as _ from 'lodash';
 import { ConfigService } from "./config.service";
 import { LocationStrategy } from "@angular/common";
-import { DraftPlayer, DraftSession, Game, PlayerEloChange } from "app/model/model";
+import { DraftPlayer, DraftSession, Match, PlayerEloChange } from "app/model/model";
 
 @Service()
 export class SheetService {
@@ -28,7 +28,7 @@ export class SheetService {
                     id: line["Date"],
                     date: this.parseDate(line["Date"]),
                     players: this.parsePlayers(line),
-                    games: []
+                    matches: []
                 })
                 )),
                 map(drafts => { console.log('getDraftsSessions done', drafts); return drafts; })
@@ -49,9 +49,9 @@ export class SheetService {
         return players;
     }
 
-    public getGames(): Observable<Game[]> {
-        const url = this.config.data.games;
-        console.log('getGames %s %s', url);
+    public getMatches(): Observable<Match[]> {
+        const url = this.config.data.matches;
+        console.log('getMatches %s %s', url);
         return this.http.get(url, { responseType: "text" })
             .pipe(
                 map(this.parse)
@@ -67,7 +67,7 @@ export class SheetService {
                     score2: Number.parseInt(line["Score J2"]),
                 })
                 ),
-                    map(games => { console.log('getGames done', games); return games; })
+                    map(matches => { console.log('getMatches done', matches); return matches; })
                 )
             );
     }

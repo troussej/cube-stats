@@ -1,5 +1,5 @@
 import { Service, WritableSignal, inject, signal } from "@angular/core";
-import { DraftPlayer, DraftSession, Game } from "../model/model";
+import { DraftPlayer, DraftSession, Match } from "../model/model";
 import { PlayerService } from "./players.service";
 import _ from "lodash";
 import { forkJoin, map, Observable } from "rxjs";
@@ -12,7 +12,7 @@ export class DraftService {
     public sheetService = inject(SheetService);
 
     public drafts: WritableSignal<DraftSession[]> = signal<[]>([]);
-    public games: WritableSignal<Game[]> = signal<[]>([]);
+    public matches: WritableSignal<Match[]> = signal<[]>([]);
     //  public currentDraftSession: WritableSignal<DraftSession | null> = signal<DraftSession | null>(null);
 
 
@@ -20,43 +20,43 @@ export class DraftService {
 
         return forkJoin([
             this.sheetService.getDraftsSessions(),
-            this.sheetService.getGames()
+            this.sheetService.getMatches()
 
         ]).pipe(
-            map(([drafts, games]) => {
-                console.log('Initializing drafts and games');
-                const gamesByDraftId = _.groupBy(games, 'draftId');
+            map(([drafts, matches]) => {
+                console.log('Initializing drafts and matches');
+                const matchesByDraftId = _.groupBy(matches, 'draftId');
                 const draftsById = _.keyBy(drafts, ds => ds.id);
 
-                _.forEach(gamesByDraftId, (gamesForDraft, draftId) => {
+                _.forEach(matchesByDraftId, (matchesForDraft, draftId) => {
                     const draftSession = draftsById[draftId];
                     if (draftSession) {
                         for (const player of draftSession.players) {
                             this.playerService.addPlayer(player.name);
                         }
-                        draftSession.games = gamesForDraft;
+                        draftSession.matches = matchesForDraft;
                         this.updatePlayerResults(draftSession);
 
 
                     }
                 });
 
-                _.chain(games)
+                _.chain(matches)
                     .orderBy(['date', 'round'], ['asc', 'asc'])
-                    .forEach(game => {
-                        const [newElo1, newElo2] = this.playerService.calculateElo(game.player1, game.player2, game.score1, game.score2, game.date);
+                    .forEach(match => {
+                        const [newElo1, newElo2] = this.playerService.calculateElo(match.player1, match.player2, match.score1, match.score2, match.date);
 
-                        const ec1 = this.playerService.updatePlayerElo(game.player1, newElo1, game);
-                        const ec2 = this.playerService.updatePlayerElo(game.player2, newElo2, game);
-                        game.eloChange1 = ec1;
-                        game.eloChange2 = ec2;
+                        const ec1 = this.playerService.updatePlayerElo(match.player1, newElo1, match);
+                        const ec2 = this.playerService.updatePlayerElo(match.player2, newElo2, match);
+                        match.eloChange1 = ec1;
+                        match.eloChange2 = ec2;
                     })
                     .value();
 
 
                 this.drafts.set(_.values(draftsById));
-                this.games.set(games);
-                console.log('init done', this.drafts(), this.games());
+                this.matches.set(matches);
+                console.log('init done', this.drafts(), this.matches());
                 return true;
             })
         );
@@ -65,14 +65,14 @@ export class DraftService {
     public updatePlayerResults(draftSession: DraftSession) {
         _.chain(draftSession.players)
             .forEach(player => {
-                const result = _.reduce(draftSession.games, (counts, game) => {
-                    if (game.player1 !== player.name && game.player2 !== player.name) {
+                const result = _.reduce(draftSession.matches, (counts, match) => {
+                    if (match.player1 !== player.name && match.player2 !== player.name) {
                         return counts;
                     }
 
-                    if (game.score1 === game.score2) {
+                    if (match.score1 === match.score2) {
                         counts.draws++;
-                    } else if ((game.player1 === player.name && game.score1 > game.score2) || (game.player2 === player.name && game.score2 > game.score1)) {
+                    } else if ((match.player1 === player.name && match.score1 > match.score2) || (match.player2 === player.name && match.score2 > match.score1)) {
                         counts.wins++;
                     } else {
                         counts.losses++;

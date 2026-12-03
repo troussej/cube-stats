@@ -71,11 +71,11 @@ export class PlayerEloChart {
 
       const dateToElo = _.chain(this.playerService.playersElo())
         .filter({ player: name })
-        .orderBy(['game.date'], ['asc'])
-        .groupBy((c: PlayerEloChange) => c.game.date.toLocaleDateString())
+        .orderBy(['match.date'], ['asc'])
+        .groupBy((c: PlayerEloChange) => c.match.date.toLocaleDateString())
         .mapValues((changesOfPlayerByDate, date) => {
 
-          return _.maxBy(changesOfPlayerByDate, 'game.round')?.elo ?? 0;
+          return _.maxBy(changesOfPlayerByDate, 'match.round')?.elo ?? 0;
         })
         .value();
 

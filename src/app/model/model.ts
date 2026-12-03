@@ -28,13 +28,13 @@ export class DraftSession {
         public date: Date,
         public players: DraftPlayer[] = [],
 
-        public games: Game[] = []
+        public matches: Match[] = []
     ) { }
 }
 
 
 
-export class Game {
+export class Match {
     constructor(
         public round: number,
         public player1: string,
@@ -53,7 +53,7 @@ export class PlayerEloChange {
         public player: string,
         public elo: number,
         public oldElo: number,
-        public game: Game,
+        public match: Match,
     ) { }
 
 

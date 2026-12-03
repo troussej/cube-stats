@@ -17,8 +17,8 @@
             <div class="text-gray-600">Boosters ouverts</div>
         </div>
         <div class="text-center">
-            <div class="text-3xl font-bold">{{ yearStats().gameCount }}</div>
-            <div class="text-gray-600">Parties</div>
+            <div class="text-3xl font-bold">{{ yearStats().matchCount }}</div>
+            <div class="text-gray-600">Matches</div>
         </div>
     </div>
     <div class="flex flex-col sm:flex-row justify-evenly flex-wrap gap-1">
@@ -41,7 +41,7 @@
             <app-best-change-one-draft-podium [year]="year()" [actif]="actif()"></app-best-change-one-draft-podium>
         </div>
         <div>
-            <app-best-change-one-game-podium [year]="year()" [actif]="actif()"></app-best-change-one-game-podium>
+            <app-best-change-one-match-podium [year]="year()" [actif]="actif()"></app-best-change-one-match-podium>
         </div>
     </div>
 </p-fieldset>

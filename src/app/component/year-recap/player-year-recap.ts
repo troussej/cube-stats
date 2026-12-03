@@ -2,19 +2,19 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DeckTag } from 'app/component/deck-tag/deck-tag';
-import { DraftSession, Game } from 'app/model/model';
+import { DraftSession, Match } from 'app/model/model';
 import { ConfigService } from 'app/service/config.service';
 import { DraftService } from 'app/service/drafts.service';
 import { PlayerService } from 'app/service/players.service';
 import moment from 'moment';
 import { DividerModule } from 'primeng/divider';
 
-type GameResults = { wins: number; losses: number; draws: number };
-type PartyResults = GameResults & { parties: number; winRate: number };
-type PlayerGameOutcome = { opponent: string; won: boolean; drawn: boolean };
-type OpponentStat = { name: string; gamesPlayed: number; winRate: number };
-type DeckColorTotals = { draftsPlayed: number; gamesPlayed: number; wins: number };
-type DeckColorStat = { colors: string; draftsPlayed: number; gamesPlayed: number; winRate: number };
+type MatchResults = { wins: number; losses: number; draws: number };
+type PartyResults = MatchResults & { parties: number; winRate: number };
+type PlayerMatchOutcome = { opponent: string; won: boolean; drawn: boolean };
+type OpponentStat = { name: string; matchesPlayed: number; winRate: number };
+type DeckColorTotals = { draftsPlayed: number; matchesPlayed: number; wins: number };
+type DeckColorStat = { colors: string; draftsPlayed: number; matchesPlayed: number; winRate: number };
 
 const GAMES_PER_MATCH = 3;
 
@@ -36,17 +36,17 @@ export class PlayerYearRecap {
     const startDate = moment().year(year).startOf('year').toDate();
     const endDate = moment().year(year).endOf('year').toDate();
     const drafts = this.draftsService.drafts();
-    const games = this.getPlayerGames(player, startDate, endDate);
-    const results = this.getGameResults(player, games);
+    const matches = this.getPlayerMatches(player, startDate, endDate);
+    const results = this.getMatchResults(player, matches);
     const deckColorStats = this.getDeckColorStats(player, startDate, endDate, drafts);
 
     return {
       draftsAttended: this.getDraftsAttended(player, startDate, endDate, drafts),
-      gamesPlayed: games.length,
+      matchesPlayed: matches.length,
       ...results,
-      winRate: games.length === 0 ? 0 : Math.round(results.wins / games.length * 100),
-      partyResults: this.getSubGamesResults(player, games),
-      mostPlayedOpponents: this.getMostPlayedOpponents(player, games),
+      winRate: matches.length === 0 ? 0 : Math.round(results.wins / matches.length * 100),
+      partyResults: this.getSubGamesResults(player, matches),
+      mostPlayedOpponents: this.getMostPlayedOpponents(player, matches),
       bestDeckColors: deckColorStats.best,
       mostDraftedDeckColors: deckColorStats.mostDrafted,
       ...this.getEloStats(player, startDate, endDate, drafts),
@@ -60,16 +60,16 @@ export class PlayerYearRecap {
     ).length;
   }
 
-  private getPlayerGames(player: string, startDate: Date, endDate: Date) {
-    return this.draftsService.games().filter(game =>
-      moment(game.date).isBetween(startDate, endDate, null, '[]') &&
-      (game.player1 === player || game.player2 === player)
+  private getPlayerMatches(player: string, startDate: Date, endDate: Date) {
+    return this.draftsService.matches().filter(match =>
+      moment(match.date).isBetween(startDate, endDate, null, '[]') &&
+      (match.player1 === player || match.player2 === player)
     );
   }
 
-  private getGameResults(player: string, games: Game[]): GameResults {
-    return games.reduce((totals, game) => {
-      const outcome = this.getPlayerGameOutcome(player, game);
+  private getMatchResults(player: string, matches: Match[]): MatchResults {
+    return matches.reduce((totals, match) => {
+      const outcome = this.getPlayerMatchOutcome(player, match);
       if (outcome.drawn) {
         totals.draws++;
       } else if (outcome.won) {
@@ -82,18 +82,18 @@ export class PlayerYearRecap {
     }, { wins: 0, losses: 0, draws: 0 });
   }
 
-  private getSubGamesResults(player: string, games: Game[]): PartyResults {
-    const results = games.reduce((totals, game) => {
-      const playerIsFirst = game.player1 === player;
-      const wins = playerIsFirst ? game.score1 : game.score2;
-      const losses = playerIsFirst ? game.score2 : game.score1;
+  private getSubGamesResults(player: string, matches: Match[]): PartyResults {
+    const results = matches.reduce((totals, match) => {
+      const playerIsFirst = match.player1 === player;
+      const wins = playerIsFirst ? match.score1 : match.score2;
+      const losses = playerIsFirst ? match.score2 : match.score1;
 
       totals.wins += wins;
       totals.losses += losses;
       totals.draws += GAMES_PER_MATCH - wins - losses;
       return totals;
     }, { wins: 0, losses: 0, draws: 0 });
-    const parties = games.length * GAMES_PER_MATCH;
+    const parties = matches.length * GAMES_PER_MATCH;
 
     return {
       ...results,
@@ -102,13 +102,13 @@ export class PlayerYearRecap {
     };
   }
 
-  private getMostPlayedOpponents(player: string, games: Game[]): OpponentStat[] {
-    const opponentResults = new Map<string, { gamesPlayed: number; wins: number }>();
-    for (const game of games) {
-      const outcome = this.getPlayerGameOutcome(player, game);
-      const opponentResult = opponentResults.get(outcome.opponent) ?? { gamesPlayed: 0, wins: 0 };
+  private getMostPlayedOpponents(player: string, matches: Match[]): OpponentStat[] {
+    const opponentResults = new Map<string, { matchesPlayed: number; wins: number }>();
+    for (const match of matches) {
+      const outcome = this.getPlayerMatchOutcome(player, match);
+      const opponentResult = opponentResults.get(outcome.opponent) ?? { matchesPlayed: 0, wins: 0 };
 
-      opponentResult.gamesPlayed++;
+      opponentResult.matchesPlayed++;
       if (outcome.won) {
         opponentResult.wins++;
       }
@@ -117,13 +117,13 @@ export class PlayerYearRecap {
 
     return [...opponentResults.entries()]
       .sort(([leftName, leftStats], [rightName, rightStats]) =>
-        rightStats.gamesPlayed - leftStats.gamesPlayed || leftName.localeCompare(rightName)
+        rightStats.matchesPlayed - leftStats.matchesPlayed || leftName.localeCompare(rightName)
       )
       .slice(0, 3)
       .map(([name, stats]) => ({
         name,
-        gamesPlayed: stats.gamesPlayed,
-        winRate: Math.round(stats.wins / stats.gamesPlayed * 100),
+        matchesPlayed: stats.matchesPlayed,
+        winRate: Math.round(stats.wins / stats.matchesPlayed * 100),
       }));
   }
 
@@ -147,17 +147,17 @@ export class PlayerYearRecap {
       }
 
       const mainColors = this.config.deckNameRegex.exec(draftPlayer.deck)?.[1];
-      const gamesPlayed = draftPlayer.wins + draftPlayer.losses + draftPlayer.draws;
-      if (!mainColors || gamesPlayed === 0) {
+      const matchesPlayed = draftPlayer.wins + draftPlayer.losses + draftPlayer.draws;
+      if (!mainColors || matchesPlayed === 0) {
         continue;
       }
 
       const colors = [...new Set(mainColors.toUpperCase())]
         .sort((left, right) => colorOrder.indexOf(left) - colorOrder.indexOf(right))
         .join('');
-      const result = colorResults.get(colors) ?? { draftsPlayed: 0, gamesPlayed: 0, wins: 0 };
+      const result = colorResults.get(colors) ?? { draftsPlayed: 0, matchesPlayed: 0, wins: 0 };
       result.draftsPlayed++;
-      result.gamesPlayed += gamesPlayed;
+      result.matchesPlayed += matchesPlayed;
       result.wins += draftPlayer.wins;
       colorResults.set(colors, result);
     }
@@ -166,15 +166,15 @@ export class PlayerYearRecap {
     const toDeckColorStat = ([colors, stats]: [string, DeckColorTotals]): DeckColorStat => ({
       colors,
       draftsPlayed: stats.draftsPlayed,
-      gamesPlayed: stats.gamesPlayed,
-      winRate: Math.round(stats.wins / stats.gamesPlayed * 100),
+      matchesPlayed: stats.matchesPlayed,
+      winRate: Math.round(stats.wins / stats.matchesPlayed * 100),
     });
 
     return {
       best: [...combos]
         .sort(([leftColors, leftStats], [rightColors, rightStats]) =>
-          rightStats.wins / rightStats.gamesPlayed - leftStats.wins / leftStats.gamesPlayed ||
-          rightStats.gamesPlayed - leftStats.gamesPlayed ||
+          rightStats.wins / rightStats.matchesPlayed - leftStats.wins / leftStats.matchesPlayed ||
+          rightStats.matchesPlayed - leftStats.matchesPlayed ||
           leftColors.localeCompare(rightColors)
         )
         .slice(0, 3)
@@ -182,8 +182,8 @@ export class PlayerYearRecap {
       mostDrafted: [...combos]
         .sort(([leftColors, leftStats], [rightColors, rightStats]) =>
           rightStats.draftsPlayed - leftStats.draftsPlayed ||
-          rightStats.gamesPlayed - leftStats.gamesPlayed ||
-          rightStats.wins / rightStats.gamesPlayed - leftStats.wins / leftStats.gamesPlayed ||
+          rightStats.matchesPlayed - leftStats.matchesPlayed ||
+          rightStats.wins / rightStats.matchesPlayed - leftStats.wins / leftStats.matchesPlayed ||
           leftColors.localeCompare(rightColors)
         )
         .slice(0, 3)
@@ -191,13 +191,13 @@ export class PlayerYearRecap {
     };
   }
 
-  private getPlayerGameOutcome(player: string, game: Game): PlayerGameOutcome {
-    const playerIsFirst = game.player1 === player;
-    const playerScore = playerIsFirst ? game.score1 : game.score2;
-    const opponentScore = playerIsFirst ? game.score2 : game.score1;
+  private getPlayerMatchOutcome(player: string, match: Match): PlayerMatchOutcome {
+    const playerIsFirst = match.player1 === player;
+    const playerScore = playerIsFirst ? match.score1 : match.score2;
+    const opponentScore = playerIsFirst ? match.score2 : match.score1;
 
     return {
-      opponent: playerIsFirst ? game.player2 : game.player1,
+      opponent: playerIsFirst ? match.player2 : match.player1,
       won: playerScore > opponentScore,
       drawn: playerScore === opponentScore,
     };
@@ -210,11 +210,11 @@ export class PlayerYearRecap {
     const eloChanges = this.playerService.playersElo()
       .filter(change =>
         change.player === player &&
-        moment(change.game.date).isBetween(startDate, endDate, null, '[]')
+        moment(change.match.date).isBetween(startDate, endDate, null, '[]')
       )
       .sort((left, right) =>
-        moment(left.game.date).valueOf() - moment(right.game.date).valueOf() ||
-        left.game.round - right.game.round
+        moment(left.match.date).valueOf() - moment(right.match.date).valueOf() ||
+        left.match.round - right.match.round
       );
 
     return {

@@ -28,20 +28,20 @@ export class BestWinratePodium {
 
     const activePlayers = new Set(this.playersService.playersActifs(cutoffDate.toDate(), endYear.toDate()));
 
-    return _.chain(this.draftsService.games())
-      .filter(game => moment(game.date).isBetween(startYear, endYear, null, '[]'))
-      .flatMap(game => [
-        { player: game.player1, won: game.score1 > game.score2 },
-        { player: game.player2, won: game.score2 > game.score1 },
+    return _.chain(this.draftsService.matches())
+      .filter(match => moment(match.date).isBetween(startYear, endYear, null, '[]'))
+      .flatMap(match => [
+        { player: match.player1, won: match.score1 > match.score2 },
+        { player: match.player2, won: match.score2 > match.score1 },
       ])
       .filter(result => activePlayers.has(result.player))
       .groupBy('player')
       .map((results, player) => ({
         player,
-        gamesPlayed: results.length,
+        matchesPlayed: results.length,
         winRate: Math.round(_.filter(results, result => result.won).length / results.length * 100),
       }))
-      .orderBy(['winRate', 'gamesPlayed'], ['desc', 'desc'])
+      .orderBy(['winRate', 'matchesPlayed'], ['desc', 'desc'])
       .map(({ player, winRate }, index) => new PodiumData(player, index + 1, winRate))
       .value();
   });

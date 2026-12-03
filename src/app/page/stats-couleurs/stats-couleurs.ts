@@ -100,16 +100,16 @@ export class StatsCouleurs {
       .filter(d => !this.actif() || moment(d.date).isAfter(cutoffDate))
       .flatMap(d => d.players)
       // .map(p => p.deck)
-      .map(p => ({ deck: p.deck, wins: p.wins, games: p.wins + p.losses + p.draws }))
-      .map(data => ({ colorInfo: this.extractColorInfo(data.deck), wins: data.wins, games: data.games }))
+      .map(p => ({ deck: p.deck, wins: p.wins, matches: p.wins + p.losses + p.draws }))
+      .map(data => ({ colorInfo: this.extractColorInfo(data.deck), wins: data.wins, matches: data.matches }))
       // .map(this.extractColorInfo)
       .filter(data => data.colorInfo.colors.length > 0)
       .reduce((acc, data) => {
 
         const comboKey = data.colorInfo.colors.join('');
-        acc.combosNb[comboKey] = (acc.combosNb[comboKey] || 0) + data.games;
+        acc.combosNb[comboKey] = (acc.combosNb[comboKey] || 0) + data.matches;
         acc.combosWinrate[comboKey] = (acc.combosWinrate[comboKey] || 0) + data.wins;
-        acc.total += data.games;
+        acc.total += data.matches;
         return acc;
       }, {
         combosNb: {} as { [key: string]: number },
@@ -213,8 +213,8 @@ export class StatsCouleurs {
     const stats = _.chain(this.draftService.drafts())
       .filter(d => !this.actif() || moment(d.date).isAfter(cutoffDate))
       .flatMap(d => d.players)
-      .map(p => ({ deck: p.deck, wins: p.wins, games: p.wins + p.losses + p.draws }))
-      .map(data => ({ colorInfo: this.extractColorInfo(data.deck), wins: data.wins, games: data.games }))
+      .map(p => ({ deck: p.deck, wins: p.wins, matches: p.wins + p.losses + p.draws }))
+      .map(data => ({ colorInfo: this.extractColorInfo(data.deck), wins: data.wins, matches: data.matches }))
       .reduce((acc, data) => {
         const colorInfo = data.colorInfo;
         acc.w += colorInfo.w ? data.wins : 0;
@@ -222,12 +222,12 @@ export class StatsCouleurs {
         acc.b += colorInfo.b ? data.wins : 0;
         acc.r += colorInfo.r ? data.wins : 0;
         acc.g += colorInfo.g ? data.wins : 0;
-        acc.total += data.games;
-        acc.wTotal += colorInfo.w ? data.games : 0;
-        acc.uTotal += colorInfo.u ? data.games : 0;
-        acc.bTotal += colorInfo.b ? data.games : 0;
-        acc.rTotal += colorInfo.r ? data.games : 0;
-        acc.gTotal += colorInfo.g ? data.games : 0;
+        acc.total += data.matches;
+        acc.wTotal += colorInfo.w ? data.matches : 0;
+        acc.uTotal += colorInfo.u ? data.matches : 0;
+        acc.bTotal += colorInfo.b ? data.matches : 0;
+        acc.rTotal += colorInfo.r ? data.matches : 0;
+        acc.gTotal += colorInfo.g ? data.matches : 0;
         return acc;
       }, {
         w: 0,

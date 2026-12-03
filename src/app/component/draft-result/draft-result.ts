@@ -1,6 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
-import { DraftPlayer, DraftSession, Game, PlayerEloChange } from 'app/model/model';
+import { DraftPlayer, DraftSession, PlayerEloChange } from 'app/model/model';
 import { RoundResult } from "../round-result/round-result";
 import { CardModule } from 'primeng/card';
 import { Debug } from "../debug/debug";

@@ -1,6 +1,6 @@
 <p-panel class="">
 
-    <p-table [value]="roundGames()" size="small">
+    <p-table [value]="roundMatches()" size="small">
         <ng-template #header>
             <tr>
                 <th></th>
@@ -8,18 +8,18 @@
                 <th></th>
             </tr>
         </ng-template>
-        <ng-template #body let-game>
+        <ng-template #body let-match>
             <tr>
 
-                <td [class]="getClasses(1,game)">
-                    <a [routerLink]="['/player', game.player1]">
-                        {{ game.player1 }}
+                <td [class]="getClasses(1,match)">
+                    <a [routerLink]="['/player', match.player1]">
+                        {{ match.player1 }}
                     </a>
                 </td>
-                <td>{{ game.score1}} - {{game.score2 }}</td>
-                <td [class]="getClasses(2,game)">
-                    <a [routerLink]="['/player', game.player2]">
-                        {{ game.player2 }}
+                <td>{{ match.score1}} - {{match.score2 }}</td>
+                <td [class]="getClasses(2,match)">
+                    <a [routerLink]="['/player', match.player2]">
+                        {{ match.player2 }}
                     </a>
                 </td>
 

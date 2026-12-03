@@ -6,11 +6,11 @@ import _ from 'lodash';
 import moment from 'moment';
 
 @Component({
-  selector: 'app-best-change-one-game-podium',
+  selector: 'app-best-change-one-match-podium',
   imports: [Podium],
-  template: `<app-podium [title]="'Meilleur gain en une partie'" [podiumData]="podiumData()"></app-podium>`,
+  template: `<app-podium [title]="'Meilleur gain en un match'" [podiumData]="podiumData()"></app-podium>`,
 })
-export class BestChangeOneGamePodium {
+export class BestChangeOneMatchPodium {
   public playersService = inject(PlayerService);
   public config = inject(ConfigService).config;
 
@@ -27,7 +27,7 @@ export class BestChangeOneGamePodium {
     const activePlayers = this.playersService.playersActifs(cutoffDate.toDate(), endYear.toDate());
 
     return _.chain(activePlayers)
-      .map(player => ({ player, bestChange: this.playersService.getBestChangeOneGame(player, startYear.toDate(), endYear.toDate()) }))
+      .map(player => ({ player, bestChange: this.playersService.getBestChangeOneMatch(player, startYear.toDate(), endYear.toDate()) }))
       .filter(data => !_.isNil(data.bestChange))
       .map(data => ({ player: data.player, elo: data.bestChange?.elo - data.bestChange?.oldElo }))
       .orderBy(['elo'], ['desc'])
