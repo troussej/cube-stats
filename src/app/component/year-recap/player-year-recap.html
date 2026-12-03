@@ -30,7 +30,7 @@
                 <dd class="text-2xl font-bold">{{ stats.draws }}</dd>
             </div>
         </div>
-        <div class="grid grid-cols-3 justify-items-center gap-2 border-b border-gray-400 pb-3 pt-3">
+        <div class="flex flex-wrap justify-evenly gap-2 border-b border-gray-400 pb-3 pt-3">
             <div class="text-center">
                 <dt class="text-gray-600">Meilleure progression Elo</dt>
                 @if (stats.bestEloGapStartDate && stats.bestEloGapEndDate) {
@@ -47,18 +47,25 @@
                 <dt class="text-gray-600">Elo max</dt>
                 <dd class="text-2xl font-bold">{{ stats.peakElo ?? '—' }}</dd>
             </div>
-            <div class="text-center">
-                <dt class="text-gray-600">Adversaire le plus rencontré</dt>
-                @if (stats.mostPlayedOpponent) {
-                <dd class="text-2xl font-bold">{{ stats.mostPlayedOpponent.name }}</dd>
-                <dd class="text-sm text-gray-600">
-                    {{ stats.mostPlayedOpponent.gamesPlayed }} parties · {{ stats.mostPlayedOpponent.winRate }}% de
-                    victoires
-                </dd>
-                } @else {
-                <dd class="text-2xl font-bold">—</dd>
+        </div>
+        <div class="text-center border-b border-gray-400 pb-3 pt-3">
+            <dt class="text-gray-600 mb-2">Adversaires les plus rencontrés</dt>
+            @if (stats.mostPlayedOpponents.length > 0) {
+            <dd class="flex flex-wrap items-center justify-evenly gap-2">
+                @for (opponent of stats.mostPlayedOpponents; track opponent.name) {
+                <div class="flex flex-col items-center">
+                    <a class="font-bold mb-1 hover:underline" [routerLink]="['/player', opponent.name]">
+                        {{ opponent.name }}
+                    </a>
+                    <span class="text-sm text-gray-600">
+                        {{ opponent.gamesPlayed }} parties · {{ opponent.winRate }}% de victoires
+                    </span>
+                </div>
                 }
-            </div>
+            </dd>
+            } @else {
+            <dd class="text-2xl font-bold">—</dd>
+            }
         </div>
         <div class="text-center pt-3">
             <dt class="text-gray-600 mb-2">Meilleurs couleurs</dt>

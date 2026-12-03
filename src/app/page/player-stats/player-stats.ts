@@ -1,4 +1,5 @@
 import { Component, computed, inject, model, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ButtonDirective } from 'primeng/button';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -46,7 +47,9 @@ export class PlayerStats {
     .value());
 
   constructor() {
-    this.names.set(!_.isNil(this.route.snapshot.paramMap.get('name')) ? this.route.snapshot.paramMap.get('name')?.split(',')! : []);
+    this.route.paramMap
+      .pipe(takeUntilDestroyed())
+      .subscribe(params => this.names.set(params.get('name')?.split(',') ?? []));
   }
 
   public draftPlayers = computed(() => {
@@ -73,8 +76,11 @@ export class PlayerStats {
   changePlayer($event?: string[]) {
     console.log('Changing player to', $event);
     if ($event) {
-      this.names.set($event);
-      this.router.navigate(['/player', $event.join(',')]);
+      const selectedPlayers = $event.filter(name => name.trim().length > 0);
+      this.names.set(selectedPlayers);
+      this.router.navigate(selectedPlayers.length > 0
+        ? ['/player', selectedPlayers.join(',')]
+        : ['/player']);
     }
   }
 

@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { DeckTag } from 'app/component/deck-tag/deck-tag';
 import { DraftSession, Game } from 'app/model/model';
 import { ConfigService } from 'app/service/config.service';
@@ -9,11 +10,11 @@ import moment from 'moment';
 
 type GameResults = { wins: number; losses: number; draws: number };
 type PlayerGameOutcome = { opponent: string; won: boolean; drawn: boolean };
-type OpponentStats = { name: string; gamesPlayed: number; winRate: number } | null;
+type OpponentStat = { name: string; gamesPlayed: number; winRate: number };
 type BestDeckColor = { colors: string; gamesPlayed: number; winRate: number };
 
 @Component({
-  imports: [DatePipe, DeckTag],
+  imports: [DatePipe, DeckTag, RouterLink],
   selector: 'app-player-year-recap',
   templateUrl: './player-year-recap.html',
 })
@@ -38,7 +39,7 @@ export class PlayerYearRecap {
       gamesPlayed: games.length,
       ...results,
       winRate: games.length === 0 ? 0 : Math.round(results.wins / games.length * 100),
-      mostPlayedOpponent: this.getMostPlayedOpponent(player, games),
+      mostPlayedOpponents: this.getMostPlayedOpponents(player, games),
       bestDeckColors: this.getBestDeckColors(player, startDate, endDate, drafts),
       ...this.getEloStats(player, startDate, endDate, drafts),
     };
@@ -73,7 +74,7 @@ export class PlayerYearRecap {
     }, { wins: 0, losses: 0, draws: 0 });
   }
 
-  private getMostPlayedOpponent(player: string, games: Game[]): OpponentStats {
+  private getMostPlayedOpponents(player: string, games: Game[]): OpponentStat[] {
     const opponentResults = new Map<string, { gamesPlayed: number; wins: number }>();
     for (const game of games) {
       const outcome = this.getPlayerGameOutcome(player, game);
@@ -86,18 +87,16 @@ export class PlayerYearRecap {
       opponentResults.set(outcome.opponent, opponentResult);
     }
 
-    const mostPlayedOpponent = [...opponentResults.entries()]
+    return [...opponentResults.entries()]
       .sort(([leftName, leftStats], [rightName, rightStats]) =>
         rightStats.gamesPlayed - leftStats.gamesPlayed || leftName.localeCompare(rightName)
-      )[0];
-
-    return mostPlayedOpponent
-      ? {
-        name: mostPlayedOpponent[0],
-        gamesPlayed: mostPlayedOpponent[1].gamesPlayed,
-        winRate: Math.round(mostPlayedOpponent[1].wins / mostPlayedOpponent[1].gamesPlayed * 100),
-      }
-      : null;
+      )
+      .slice(0, 3)
+      .map(([name, stats]) => ({
+        name,
+        gamesPlayed: stats.gamesPlayed,
+        winRate: Math.round(stats.wins / stats.gamesPlayed * 100),
+      }));
   }
 
   private getBestDeckColors(

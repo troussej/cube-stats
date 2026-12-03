@@ -41,6 +41,8 @@ describe('PlayerYearRecap', () => {
               new Game(2, 'Bob', 'Alice', 1, 1, new Date(currentYear, 2, 1), 'current'),
               new Game(3, 'Alice', 'Bob', 1, 2, new Date(currentYear, 2, 1), 'current'),
               new Game(4, 'Alice', 'Charlie', 2, 1, new Date(currentYear, 2, 1), 'current'),
+              new Game(5, 'Alice', 'Dani', 0, 2, new Date(currentYear, 2, 1), 'current'),
+              new Game(6, 'Alice', 'Erin', 2, 0, new Date(currentYear, 2, 1), 'current'),
               new Game(1, 'Alice', 'Bob', 2, 1, new Date(currentYear - 1, 2, 1), 'previous'),
             ]),
           },
@@ -72,16 +74,16 @@ describe('PlayerYearRecap', () => {
   it('shows current-year attendance, results, and best base deck colors only', () => {
     expect(fixture.componentInstance.selectedYearStats()).toEqual({
       draftsAttended: 4,
-      gamesPlayed: 4,
-      wins: 2,
-      losses: 1,
+      gamesPlayed: 6,
+      wins: 3,
+      losses: 2,
       draws: 1,
       winRate: 50,
-      mostPlayedOpponent: {
-        name: 'Bob',
-        gamesPlayed: 3,
-        winRate: 33,
-      },
+      mostPlayedOpponents: [
+        { name: 'Bob', gamesPlayed: 3, winRate: 33 },
+        { name: 'Charlie', gamesPlayed: 1, winRate: 100 },
+        { name: 'Dani', gamesPlayed: 1, winRate: 0 },
+      ],
       bestDeckColors: [
         { colors: 'WU', gamesPlayed: 4, winRate: 50 },
         { colors: 'UG', gamesPlayed: 2, winRate: 50 },
