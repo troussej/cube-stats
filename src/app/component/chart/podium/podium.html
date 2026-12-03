@@ -3,10 +3,8 @@
         <div class="h-40 flex flex-row items-end gap-2 justify-evenly px-1">
             @for( data of preparedData(); track data; let i = $index ){
 
-            <div class="flex flex-col-reverse h-40 gap-1 items-center "
-                [style.width.%]="data.columnWidth"
-                [style.min-width.%]="data.columnWidth"
-                [style.max-width.%]="data.columnWidth">
+            <div class="flex flex-col-reverse h-40 gap-1 items-center " [style.width.%]="data.columnWidth"
+                [style.min-width.%]="data.columnWidth" [style.max-width.%]="data.columnWidth">
                 <div class="bg-gradient-to-t rounded-t-lg w-full flex flex-col justify-center items-center text-white font-bold shadow-md transition-transform "
                     [ngClass]="data.colorClasses" [style.height.%]="data.ratio">
                     <span class="text-xs font-bold text-white drop-shadow">{{ data.value }}</span>
@@ -23,17 +21,25 @@
     <div class="mt-2 flex flex-col items-center gap-1">
         <h3 class="text-sm font-semibold text-gray-300 whitespace-nowrap">{{ title() }}</h3>
         <div class="flex items-center justify-center gap-1">
-            <button (click)="decreaseSize()"
-                [disabled]="!canDecrease()"
-                [class.opacity-50]="!canDecrease()"
-                [class.cursor-not-allowed]="!canDecrease()"
-                class="px-1 py-0.5 bg-gray-800 hover:bg-gray-600 rounded text-white text-xs disabled:hover:bg-gray-800">-</button>
+            <button (click)="setMinimumSize()" aria-label="Set minimum podium size" [disabled]="!canDecrease()"
+                class="px-1 py-1 bg-gray-800 hover:bg-gray-600 rounded text-white text-xs disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-gray-800">
+                <i class="pi pi-angle-double-left text-[0.5rem]!" aria-hidden="true"></i>
+            </button>
+            <button (click)="decreaseSize()" aria-label="Decrease podium size" [disabled]="!canDecrease()"
+                [class.opacity-50]="!canDecrease()" [class.cursor-not-allowed]="!canDecrease()"
+                class="px-1 py-1 bg-gray-800 hover:bg-gray-600 rounded text-white text-xs disabled:hover:bg-gray-800">
+                <i class="pi pi-minus text-[0.5rem]!" aria-hidden="true"></i>
+            </button>
             <span class="text-xs text-gray-400">Top {{ podiumSizeState() }}</span>
-            <button (click)="increaseSize()"
-                [disabled]="!canIncrease()"
-                [class.opacity-50]="!canIncrease()"
-                [class.cursor-not-allowed]="!canIncrease()"
-                class="px-1 py-0.5 bg-gray-800 hover:bg-gray-600 rounded text-white text-xs disabled:hover:bg-gray-800">+</button>
+            <button (click)="increaseSize()" aria-label="Increase podium size" [disabled]="!canIncrease()"
+                [class.opacity-50]="!canIncrease()" [class.cursor-not-allowed]="!canIncrease()"
+                class="px-1 py-1 bg-gray-800 hover:bg-gray-600 rounded text-white text-xs disabled:hover:bg-gray-800">
+                <i class="pi pi-plus text-[0.5rem]!" aria-hidden="true"></i>
+            </button>
+            <button (click)="setMaximumSize()" aria-label="Set maximum podium size" [disabled]="!canIncrease()"
+                class="px-1 py-1 bg-gray-800 hover:bg-gray-600 rounded text-white text-xs disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-gray-800">
+                <i class="pi pi-angle-double-right text-[0.5rem]!" aria-hidden="true"></i>
+            </button>
         </div>
     </div>
 </div>

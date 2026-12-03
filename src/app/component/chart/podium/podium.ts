@@ -37,6 +37,14 @@ export class Podium {
     this.podiumSizeState.update(size => Math.max(size - 1, 1));
   }
 
+  public setMinimumSize() {
+    this.podiumSizeState.set(1);
+  }
+
+  public setMaximumSize() {
+    this.podiumSizeState.set(this.podiumData().length);
+  }
+
   public canDecrease = computed(() => this.podiumSizeState() !== 1);
 
   public canIncrease = computed(() => this.podiumSizeState() !== this.podiumData().length);
