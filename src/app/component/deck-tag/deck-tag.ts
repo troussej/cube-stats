@@ -20,6 +20,7 @@ export class DeckTag {
 
   public deckDescription = input.required<string>();
   public deckImg = input<string>();
+  public size = input<'sm' | 'md' | 'xl'>('md');
 
 
   public tag = computed(() => {

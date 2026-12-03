@@ -1,21 +1,21 @@
-<div class="flex flex-wrap items-center justify-items-center-safe  gap-x-2 mx-4">
+<div class="flex flex-wrap items-center justify-items-center-safe gap-x-2 mx-4" [class.text-xs]="size() === 'sm'"
+    [class.text-2xl]="size() === 'xl'">
 
     @if(tag().manaString && tag().manaString.length > 0) {
-    <p-tag severity="secondary">
 
-        <div class="flex  gap-0.5">
-            @for(s of tag().manaString; track s){
-            @if( s==='(' || s===')'){
-            <span> {{s}} </span>
-            }
-            @else {
-            <span [class]="colorClass(s)" class="">
-                <i class="ms ms-{{s}}"></i>
-            </span>
-            }
-            }
-        </div>
-    </p-tag>
+    <div class="flex gap-0.5" [class.text-xs]="size() === 'sm'" [class.text-2xl]="size() === 'xl'">
+        @for(s of tag().manaString; track s){
+        @if( s==='(' || s===')'){
+        <span> {{s}} </span>
+        }
+        @else {
+        <span [class]="colorClass(s)" class="">
+            <i class="ms ms-{{s}}"></i>
+        </span>
+        }
+        }
+    </div>
+
     }
     <span class="capitalize">
         {{ tag().description}}

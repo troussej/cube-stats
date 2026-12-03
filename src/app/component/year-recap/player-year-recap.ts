@@ -1,6 +1,8 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
+import { DeckTag } from 'app/component/deck-tag/deck-tag';
 import { DraftSession, Game } from 'app/model/model';
+import { ConfigService } from 'app/service/config.service';
 import { DraftService } from 'app/service/drafts.service';
 import { PlayerService } from 'app/service/players.service';
 import moment from 'moment';
@@ -8,15 +10,17 @@ import moment from 'moment';
 type GameResults = { wins: number; losses: number; draws: number };
 type PlayerGameOutcome = { opponent: string; won: boolean; drawn: boolean };
 type OpponentStats = { name: string; gamesPlayed: number; winRate: number } | null;
+type BestDeckColor = { colors: string; gamesPlayed: number; winRate: number };
 
 @Component({
-  imports: [DatePipe],
+  imports: [DatePipe, DeckTag],
   selector: 'app-player-year-recap',
   templateUrl: './player-year-recap.html',
 })
 export class PlayerYearRecap {
   public player = input.required<string>();
   public year = input.required<number>();
+  public config = inject(ConfigService).config;
   public draftsService = inject(DraftService);
   public playerService = inject(PlayerService);
 
@@ -35,6 +39,7 @@ export class PlayerYearRecap {
       ...results,
       winRate: games.length === 0 ? 0 : Math.round(results.wins / games.length * 100),
       mostPlayedOpponent: this.getMostPlayedOpponent(player, games),
+      bestDeckColors: this.getBestDeckColors(player, startDate, endDate, drafts),
       ...this.getEloStats(player, startDate, endDate, drafts),
     };
   }
@@ -93,6 +98,54 @@ export class PlayerYearRecap {
         winRate: Math.round(mostPlayedOpponent[1].wins / mostPlayedOpponent[1].gamesPlayed * 100),
       }
       : null;
+  }
+
+  private getBestDeckColors(
+    player: string,
+    startDate: Date,
+    endDate: Date,
+    drafts: DraftSession[],
+  ): BestDeckColor[] {
+    const colorResults = new Map<string, { gamesPlayed: number; wins: number }>();
+    const colorOrder = 'WUBRG';
+
+    for (const draft of drafts) {
+      if (!moment(draft.date).isBetween(startDate, endDate, null, '[]')) {
+        continue;
+      }
+
+      const draftPlayer = draft.players.find(draftPlayer => draftPlayer.name === player);
+      if (!draftPlayer) {
+        continue;
+      }
+
+      const mainColors = this.config.deckNameRegex.exec(draftPlayer.deck)?.[1];
+      const gamesPlayed = draftPlayer.wins + draftPlayer.losses + draftPlayer.draws;
+      if (!mainColors || gamesPlayed === 0) {
+        continue;
+      }
+
+      const colors = [...new Set(mainColors.toUpperCase())]
+        .sort((left, right) => colorOrder.indexOf(left) - colorOrder.indexOf(right))
+        .join('');
+      const result = colorResults.get(colors) ?? { gamesPlayed: 0, wins: 0 };
+      result.gamesPlayed += gamesPlayed;
+      result.wins += draftPlayer.wins;
+      colorResults.set(colors, result);
+    }
+
+    return [...colorResults.entries()]
+      .sort(([leftColors, leftStats], [rightColors, rightStats]) =>
+        rightStats.wins / rightStats.gamesPlayed - leftStats.wins / leftStats.gamesPlayed ||
+        rightStats.gamesPlayed - leftStats.gamesPlayed ||
+        leftColors.localeCompare(rightColors)
+      )
+      .slice(0, 3)
+      .map(([colors, stats]) => ({
+        colors,
+        gamesPlayed: stats.gamesPlayed,
+        winRate: Math.round(stats.wins / stats.gamesPlayed * 100),
+      }));
   }
 
   private getPlayerGameOutcome(player: string, game: Game): PlayerGameOutcome {

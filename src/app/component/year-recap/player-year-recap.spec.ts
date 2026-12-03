@@ -21,7 +21,18 @@ describe('PlayerYearRecap', () => {
           provide: DraftService,
           useValue: {
             drafts: signal([
-              new DraftSession('current', new Date(currentYear, 2, 1), [new DraftPlayer('Alice', 'Deck')]),
+              new DraftSession('current', new Date(currentYear, 2, 1), [
+                new DraftPlayer('Alice', 'WU(R)', '', 2, 1, 1),
+              ]),
+              new DraftSession('alternate', new Date(currentYear, 4, 1), [
+                new DraftPlayer('Alice', 'BR(G)', '', 0, 2, 0),
+              ]),
+              new DraftSession('third-combo', new Date(currentYear, 5, 1), [
+                new DraftPlayer('Alice', 'UG(W)', '', 1, 1, 0),
+              ]),
+              new DraftSession('fourth-combo', new Date(currentYear, 6, 1), [
+                new DraftPlayer('Alice', 'RG(U)', '', 0, 1, 0),
+              ]),
               new DraftSession('other-player', new Date(currentYear, 3, 1), [new DraftPlayer('Bob', 'Deck')]),
               new DraftSession('previous', new Date(currentYear - 1, 2, 1), [new DraftPlayer('Alice', 'Deck')]),
             ]),
@@ -58,9 +69,9 @@ describe('PlayerYearRecap', () => {
     await fixture.whenStable();
   });
 
-  it('shows current-year attendance, results, and win rate only', () => {
+  it('shows current-year attendance, results, and best base deck colors only', () => {
     expect(fixture.componentInstance.selectedYearStats()).toEqual({
-      draftsAttended: 1,
+      draftsAttended: 4,
       gamesPlayed: 4,
       wins: 2,
       losses: 1,
@@ -71,6 +82,11 @@ describe('PlayerYearRecap', () => {
         gamesPlayed: 3,
         winRate: 33,
       },
+      bestDeckColors: [
+        { colors: 'WU', gamesPlayed: 4, winRate: 50 },
+        { colors: 'UG', gamesPlayed: 2, winRate: 50 },
+        { colors: 'BR', gamesPlayed: 2, winRate: 0 },
+      ],
       bestEloGap: {
         gap: 60,
         startDraftId: 'current',
