@@ -29,6 +29,7 @@ describe('PlayerYearRecap', () => {
               new Game(1, 'Alice', 'Bob', 2, 1, new Date(currentYear, 2, 1), 'current'),
               new Game(2, 'Bob', 'Alice', 1, 1, new Date(currentYear, 2, 1), 'current'),
               new Game(3, 'Alice', 'Bob', 1, 2, new Date(currentYear, 2, 1), 'current'),
+              new Game(4, 'Alice', 'Charlie', 2, 1, new Date(currentYear, 2, 1), 'current'),
               new Game(1, 'Alice', 'Bob', 2, 1, new Date(currentYear - 1, 2, 1), 'previous'),
             ]),
           },
@@ -60,11 +61,16 @@ describe('PlayerYearRecap', () => {
   it('shows current-year attendance, results, and win rate only', () => {
     expect(fixture.componentInstance.selectedYearStats()).toEqual({
       draftsAttended: 1,
-      gamesPlayed: 3,
-      wins: 1,
+      gamesPlayed: 4,
+      wins: 2,
       losses: 1,
       draws: 1,
-      winRate: 33,
+      winRate: 50,
+      mostPlayedOpponent: {
+        name: 'Bob',
+        gamesPlayed: 3,
+        winRate: 33,
+      },
       bestEloGap: {
         gap: 60,
         startDraftId: 'current',

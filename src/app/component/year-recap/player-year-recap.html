@@ -4,7 +4,7 @@
     </h2>
     @let stats = selectedYearStats();
     <dl class="space-y-3 mb-4">
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 border-b pb-3">
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 border-b border-gray-400 pb-3">
             <div class="text-center">
                 <dt class="text-gray-600">Drafts</dt>
                 <dd class="text-2xl font-bold">{{ stats.draftsAttended }}</dd>
@@ -17,8 +17,6 @@
                 <dt class="text-gray-600">Winrate</dt>
                 <dd class="text-2xl font-bold">{{ stats.winRate }}%</dd>
             </div>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 border-b pb-3">
             <div class="text-center">
                 <dt class="text-gray-600">Victoires</dt>
                 <dd class="text-2xl font-bold">{{ stats.wins }}</dd>
@@ -32,21 +30,34 @@
                 <dd class="text-2xl font-bold">{{ stats.draws }}</dd>
             </div>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 border-t border-gray-400 pt-3">
             <div class="text-center">
                 <dt class="text-gray-600">Meilleure progression Elo</dt>
                 @if (stats.bestEloGapStartDate && stats.bestEloGapEndDate) {
-                    <dd class="text-2xl font-bold">+{{ stats.bestEloGap.gap }}</dd>
-                    <dd class="text-sm text-gray-600">
-                        {{ stats.bestEloGapStartDate | date:'dd/MM/yyyy' }} – {{ stats.bestEloGapEndDate | date:'dd/MM/yyyy' }}
-                    </dd>
+                <dd class="text-2xl font-bold">+{{ stats.bestEloGap.gap }}</dd>
+                <dd class="text-sm text-gray-600">
+                    {{ stats.bestEloGapStartDate | date:'dd/MM/yyyy' }} –
+                    {{ stats.bestEloGapEndDate | date:'dd/MM/yyyy' }}
+                </dd>
                 } @else {
-                    <dd class="text-2xl font-bold">—</dd>
+                <dd class="text-2xl font-bold">—</dd>
                 }
             </div>
             <div class="text-center">
                 <dt class="text-gray-600">Elo max</dt>
                 <dd class="text-2xl font-bold">{{ stats.peakElo ?? '—' }}</dd>
+            </div>
+            <div class="text-center">
+                <dt class="text-gray-600">Adversaire le plus rencontré</dt>
+                @if (stats.mostPlayedOpponent) {
+                <dd class="text-2xl font-bold">{{ stats.mostPlayedOpponent.name }}</dd>
+                <dd class="text-sm text-gray-600">
+                    {{ stats.mostPlayedOpponent.gamesPlayed }} parties · {{ stats.mostPlayedOpponent.winRate }}% de
+                    victoires
+                </dd>
+                } @else {
+                <dd class="text-2xl font-bold">—</dd>
+                }
             </div>
         </div>
     </dl>
