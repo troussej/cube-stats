@@ -1,6 +1,6 @@
-import { Component, inject, model, output } from '@angular/core';
-import { SelectChangeEvent, SelectModule } from 'primeng/select';
+import { Component, inject, model } from '@angular/core';
 import { ChipModule } from 'primeng/chip';
+import { SelectModule } from 'primeng/select';
 import { PlayerService } from 'app/service/players.service';
 import { FormsModule } from '@angular/forms';
 @Component({
@@ -16,8 +16,8 @@ export class PlayerPicker {
 
   public playersService = inject(PlayerService);
 
-  removeItem(event: MouseEvent, code: string) {
+  removeItem(event: MouseEvent, name: string) {
     event.stopPropagation();
-    this.names.update(names => names.filter((c) => c !== code));
+    this.names.update(names => names.filter(selectedName => selectedName !== name));
   }
 }

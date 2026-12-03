@@ -1,6 +1,12 @@
 <div class="">
     <p-select class="w-full" [options]="playersService.players()" [(ngModel)]="names" placeholder="Selectionnez..."
         [filter]="true" [multiple]="true" [showClear]="true">
-
+        <ng-template #selectedItem>
+            <div class="flex flex-wrap gap-1">
+                @for (name of names(); track name) {
+                <p-chip [label]="name" [removable]="true" (onRemove)="removeItem($event, name)"></p-chip>
+                }
+            </div>
+        </ng-template>
     </p-select>
 </div>
