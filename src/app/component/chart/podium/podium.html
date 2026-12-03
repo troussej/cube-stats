@@ -11,7 +11,8 @@
                     <span class="text-xs font-semibold text-gray-300 drop-shadow">#{{ data.displayRank }}</span>
                 </div>
                 <div class="text-center">
-                    <span class="text-sm font-semibold text-gray-300 block w-30vw">{{ data.player }}</span>
+                    <a class="text-sm font-semibold text-gray-300 block w-30vw hover:underline"
+                        [routerLink]="['/player', data.player]">{{ data.player }}</a>
                 </div>
             </div>
             }

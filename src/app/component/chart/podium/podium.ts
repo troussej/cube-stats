@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { ConfigService } from 'app/service/config.service';
 import _ from 'lodash';
 
@@ -11,7 +12,7 @@ export class PodiumData {
 }
 
 @Component({
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   selector: 'app-podium',
   styleUrl: './podium.css',
   templateUrl: './podium.html',
