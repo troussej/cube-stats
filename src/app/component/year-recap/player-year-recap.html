@@ -1,6 +1,14 @@
 <section aria-labelledby="player-year-recap-title">
-    <h2 id="player-year-recap-title" class="text-2xl font-bold text-center mb-6">
-        Récapitulatif de {{ player() }} — {{ year() }}
+    <h2 id="player-year-recap-title" class="text-2xl font-bold text-center mb-4">
+        <span class="inline-flex items-baseline gap-4 mb-1">
+            <span
+                class="text-6xl bg-gradient-to-b from-gray-300  to-gray-700 bg-clip-text text-transparent">STATS</span>
+            <span
+                class="text-5xl bg-gradient-to-b from-gray-300  to-gray-700 bg-clip-text text-transparent">Stats</span>
+            <span
+                class="text-[2.5rem] bg-gradient-to-b from-gray-300  to-gray-700 bg-clip-text text-transparent">stats...</span>
+        </span>
+        <span class="block text-xl font-medium">{{ player() }} — {{ year() }}</span>
     </h2>
     @let stats = selectedYearStats();
     <dl class="space-y-0 mb-4">
@@ -12,25 +20,29 @@
             <div class="text-center">
                 <dt class="text-gray-600 whitespace-nowrap">Matches <span class="text-sm">(Games)</span></dt>
                 <dd class="text-2xl font-bold whitespace-nowrap">
-                    {{ stats.matchesPlayed }} <span class="text-sm font-normal text-gray-600">({{ stats.gameResults.games }})</span>
+                    {{ stats.matchesPlayed }} <span class="text-sm font-normal text-gray-600">({{
+                        stats.gameResults.games }})</span>
                 </dd>
             </div>
             <div class="text-center">
                 <dt class="text-gray-600">Winrate</dt>
                 <dd class="text-2xl font-bold whitespace-nowrap">
-                    {{ stats.winRate }}% <span class="text-sm font-normal text-gray-600">({{ stats.gameResults.winRate }}%)</span>
+                    {{ stats.winRate }}% <span class="text-sm font-normal text-gray-600">({{ stats.gameResults.winRate
+                        }}%)</span>
                 </dd>
             </div>
             <div class="text-center">
                 <dt class="text-gray-600">Victoires</dt>
                 <dd class="text-2xl font-bold whitespace-nowrap">
-                    {{ stats.wins }} <span class="text-sm font-normal text-gray-600">({{ stats.gameResults.wins }})</span>
+                    {{ stats.wins }} <span class="text-sm font-normal text-gray-600">({{ stats.gameResults.wins
+                        }})</span>
                 </dd>
             </div>
             <div class="text-center">
                 <dt class="text-gray-600">Défaites</dt>
                 <dd class="text-2xl font-bold whitespace-nowrap">
-                    {{ stats.losses }} <span class="text-sm font-normal text-gray-600">({{ stats.gameResults.losses }})</span>
+                    {{ stats.losses }} <span class="text-sm font-normal text-gray-600">({{ stats.gameResults.losses
+                        }})</span>
                 </dd>
             </div>
             <div class="text-center">
@@ -100,14 +112,14 @@
             <dt class="text-gray-600 mb-2">Couleurs les plus draftées</dt>
             @if (stats.mostDraftedDeckColors.length > 0) {
             <dd class="grid grid-cols-1 sm:grid-cols-3 justify-items-center gap-2">
-            @for (combo of stats.mostDraftedDeckColors; track combo.colors) {
-            <div class="flex flex-col items-center gap-2 whitespace-nowrap">
-                <app-deck-tag [deckDescription]="combo.colors" size="xl"></app-deck-tag>
-                <span class="text-sm text-gray-600">
-                    {{ combo.draftsPlayed }} drafts · {{ combo.winRate }}% de victoire
-                </span>
-            </div>
-            }
+                @for (combo of stats.mostDraftedDeckColors; track combo.colors) {
+                <div class="flex flex-col items-center gap-2 whitespace-nowrap">
+                    <app-deck-tag [deckDescription]="combo.colors" size="xl"></app-deck-tag>
+                    <span class="text-sm text-gray-600">
+                        {{ combo.draftsPlayed }} drafts · {{ combo.winRate }}% de victoire
+                    </span>
+                </div>
+                }
             </dd>
             } @else {
             <dd class="text-2xl font-bold">—</dd>

@@ -27,7 +27,7 @@
         <div class="grid col-span-1 lg:col-span-1 gap-4">
             @for(name of names();track name){
             <div class="">
-                <p-panel>
+                <p-panel [pt]="{ header: { class: '!py-0' } }">
                     <ng-template #header>
                         <div class="flex w-full items-center justify-between">
                             <span></span>
