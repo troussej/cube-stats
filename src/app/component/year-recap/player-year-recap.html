@@ -10,45 +10,33 @@
                 <dd class="text-2xl font-bold">{{ stats.draftsAttended }}</dd>
             </div>
             <div class="text-center">
-                <dt class="text-gray-600">Matches</dt>
-                <dd class="text-2xl font-bold">{{ stats.matchesPlayed }}</dd>
+                <dt class="text-gray-600 whitespace-nowrap">Matches <span class="text-sm">(Games)</span></dt>
+                <dd class="text-2xl font-bold whitespace-nowrap">
+                    {{ stats.matchesPlayed }} <span class="text-sm font-normal text-gray-600">({{ stats.partyResults.parties }})</span>
+                </dd>
             </div>
             <div class="text-center">
                 <dt class="text-gray-600">Winrate</dt>
-                <dd class="text-2xl font-bold">{{ stats.winRate }}%</dd>
+                <dd class="text-2xl font-bold whitespace-nowrap">
+                    {{ stats.winRate }}% <span class="text-sm font-normal text-gray-600">({{ stats.partyResults.winRate }}%)</span>
+                </dd>
             </div>
             <div class="text-center">
                 <dt class="text-gray-600">Victoires</dt>
-                <dd class="text-2xl font-bold">{{ stats.wins }}</dd>
+                <dd class="text-2xl font-bold whitespace-nowrap">
+                    {{ stats.wins }} <span class="text-sm font-normal text-gray-600">({{ stats.partyResults.wins }})</span>
+                </dd>
             </div>
             <div class="text-center">
                 <dt class="text-gray-600">Défaites</dt>
-                <dd class="text-2xl font-bold">{{ stats.losses }}</dd>
+                <dd class="text-2xl font-bold whitespace-nowrap">
+                    {{ stats.losses }} <span class="text-sm font-normal text-gray-600">({{ stats.partyResults.losses }})</span>
+                </dd>
             </div>
             <div class="text-center">
                 <dt class="text-gray-600">Nuls</dt>
                 <dd class="text-2xl font-bold">{{ stats.draws }}</dd>
             </div>
-        </div>
-        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-4">
-            <div aria-hidden="true"></div>
-            <div class="text-center">
-                <dt class="text-gray-600">Parties</dt>
-                <dd class="text-2xl font-bold">{{ stats.partyResults.parties }}</dd>
-            </div>
-            <div class="text-center">
-                <dt class="text-gray-600">Winrate</dt>
-                <dd class="text-2xl font-bold">{{ stats.partyResults.winRate }}%</dd>
-            </div>
-            <div class="text-center">
-                <dt class="text-gray-600">Victoires</dt>
-                <dd class="text-2xl font-bold">{{ stats.partyResults.wins }}</dd>
-            </div>
-            <div class="text-center">
-                <dt class="text-gray-600">Défaites</dt>
-                <dd class="text-2xl font-bold">{{ stats.partyResults.losses }}</dd>
-            </div>
-            <div aria-hidden="true"></div>
         </div>
         <p-divider />
         <div class="grid grid-cols-1 sm:grid-cols-2 justify-items-center gap-2">
