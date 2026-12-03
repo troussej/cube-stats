@@ -15,13 +15,13 @@ import _ from 'lodash';
 import { DeckTag } from "app/component/deck-tag/deck-tag";
 import { EloChange } from "app/component/elo-change/elo-change";
 import { PlayerPicker } from "app/component/player-picker/player-picker";
-import { Home } from '@primeicons/angular';
+import { Home, Times } from '@primeicons/angular';
 import { DraftPlayer } from 'app/model/model';
 import { PlayerYearRecap } from 'app/component/year-recap/player-year-recap';
 import moment from 'moment';
 
 @Component({
-  imports: [PanelModule, FieldsetModule, SelectModule, PlayerEloChart, TableModule, DatePipe, FormsModule, DeckTag, EloChange, SortableColumn, PlayerPicker, ButtonDirective, Home, PlayerYearRecap],
+  imports: [PanelModule, FieldsetModule, SelectModule, PlayerEloChart, TableModule, DatePipe, FormsModule, DeckTag, EloChange, SortableColumn, PlayerPicker, ButtonDirective, Home, Times, PlayerYearRecap],
   selector: 'app-player-stats',
   styleUrl: './player-stats.css',
   templateUrl: './player-stats.html',
@@ -82,6 +82,10 @@ export class PlayerStats {
         ? ['/player', selectedPlayers.join(',')]
         : ['/player']);
     }
+  }
+
+  removePlayer(name: string) {
+    this.changePlayer(this.names().filter(player => player !== name));
   }
 
 }
