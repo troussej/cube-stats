@@ -1,46 +1,52 @@
 <section aria-labelledby="player-year-recap-title">
-    <h2 id="player-year-recap-title" class="text-lg font-semibold mb-2">
+    <h2 id="player-year-recap-title" class="text-2xl font-bold text-center mb-6">
         Récapitulatif {{ currentYear }}
     </h2>
     @let stats = currentYearStats();
-    <dl class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">
-        <div class="text-center">
-            <dt class="text-gray-600">Drafts</dt>
-            <dd class="text-2xl font-bold">{{ stats.draftsAttended }}</dd>
+    <dl class="space-y-3 mb-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 border-b pb-3">
+            <div class="text-center">
+                <dt class="text-gray-600">Drafts</dt>
+                <dd class="text-2xl font-bold">{{ stats.draftsAttended }}</dd>
+            </div>
+            <div class="text-center">
+                <dt class="text-gray-600">Parties jouées</dt>
+                <dd class="text-2xl font-bold">{{ stats.gamesPlayed }}</dd>
+            </div>
+            <div class="text-center">
+                <dt class="text-gray-600">Winrate</dt>
+                <dd class="text-2xl font-bold">{{ stats.winRate }}%</dd>
+            </div>
         </div>
-        <div class="text-center">
-            <dt class="text-gray-600">Parties jouées</dt>
-            <dd class="text-2xl font-bold">{{ stats.gamesPlayed }}</dd>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 border-b pb-3">
+            <div class="text-center">
+                <dt class="text-gray-600">Victoires</dt>
+                <dd class="text-2xl font-bold">{{ stats.wins }}</dd>
+            </div>
+            <div class="text-center">
+                <dt class="text-gray-600">Défaites</dt>
+                <dd class="text-2xl font-bold">{{ stats.losses }}</dd>
+            </div>
+            <div class="text-center">
+                <dt class="text-gray-600">Nuls</dt>
+                <dd class="text-2xl font-bold">{{ stats.draws }}</dd>
+            </div>
         </div>
-        <div class="text-center">
-            <dt class="text-gray-600">Winrate</dt>
-            <dd class="text-2xl font-bold">{{ stats.winRate }}%</dd>
-        </div>
-        <div class="text-center">
-            <dt class="text-gray-600">Victoires</dt>
-            <dd class="text-2xl font-bold">{{ stats.wins }}</dd>
-        </div>
-        <div class="text-center">
-            <dt class="text-gray-600">Défaites</dt>
-            <dd class="text-2xl font-bold">{{ stats.losses }}</dd>
-        </div>
-        <div class="text-center">
-            <dt class="text-gray-600">Nuls</dt>
-            <dd class="text-2xl font-bold">{{ stats.draws }}</dd>
-        </div>
-        <div class="text-center">
-            <dt class="text-gray-600">Progression Elo</dt>
-            <dd class="text-2xl font-bold">
-                @if (stats.eloProgress !== null) {
-                    {{ stats.eloProgress > 0 ? '+' : '' }}{{ stats.eloProgress }}
-                } @else {
-                    —
-                }
-            </dd>
-        </div>
-        <div class="text-center">
-            <dt class="text-gray-600">Elo max</dt>
-            <dd class="text-2xl font-bold">{{ stats.peakElo ?? '—' }}</dd>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div class="text-center">
+                <dt class="text-gray-600">Progression Elo</dt>
+                <dd class="text-2xl font-bold">
+                    @if (stats.eloProgress !== null) {
+                        {{ stats.eloProgress > 0 ? '+' : '' }}{{ stats.eloProgress }}
+                    } @else {
+                        —
+                    }
+                </dd>
+            </div>
+            <div class="text-center">
+                <dt class="text-gray-600">Elo max</dt>
+                <dd class="text-2xl font-bold">{{ stats.peakElo ?? '—' }}</dd>
+            </div>
         </div>
     </dl>
 </section>
