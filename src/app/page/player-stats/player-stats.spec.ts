@@ -1,15 +1,18 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { DraftPlayer, DraftSession, Match } from 'app/model/model';
 import { DraftService } from 'app/service/drafts.service';
 import { PlayerService } from 'app/service/players.service';
+import { SettingsService } from 'app/service/settings.service';
+import { BehaviorSubject } from 'rxjs';
 import { PlayerStats } from './player-stats';
 
 describe('PlayerStats', () => {
   let component: PlayerStats;
   let fixture: ComponentFixture<PlayerStats>;
   const currentYear = new Date().getFullYear();
+  let params: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   const drafts = signal([
     new DraftSession('current', new Date(currentYear, 1, 1), [new DraftPlayer('Alice', 'WU')]),
     new DraftSession('previous', new Date(currentYear - 1, 1, 1), [new DraftPlayer('Alice', 'BR')]),
@@ -19,10 +22,12 @@ describe('PlayerStats', () => {
   ]);
 
   beforeEach(async () => {
+    params = new BehaviorSubject(convertToParamMap({}));
     await TestBed.configureTestingModule({
       imports: [PlayerStats],
       providers: [
         provideRouter([]),
+        { provide: ActivatedRoute, useValue: { paramMap: params } },
         {
           provide: DraftService,
           useValue: {
@@ -52,16 +57,44 @@ describe('PlayerStats', () => {
     expect(component).toBeTruthy();
   });
 
-  it('keeps the current year selected and offers all-time history', () => {
-    expect(component.selectedYear()).toBe(currentYear);
-    expect(component.availableYears()[0]).toEqual({ label: 'All-time', value: null });
-    expect(component.availableYears().map(option => option.value)).not.toContain(currentYear - 2);
-  });
-
   it('includes drafts from every year when all-time is selected', () => {
-    component.names.set(['Alice']);
-    component.selectedYear.set(null);
+    component.selection.players.set(['Alice']);
+    component.selection.year.set(null);
 
     expect(component.draftPlayers()['Alice'].map(draft => draft.draftId)).toEqual(['current', 'previous']);
+  });
+
+  it('uses named routes to update the shared player selection', () => {
+    params.next(convertToParamMap({ name: 'Alice,Bob' }));
+    expect(TestBed.inject(SettingsService).players()).toEqual(['Alice', 'Bob']);
+
+    params.next(convertToParamMap({ name: 'Bob' }));
+    expect(component.selection.players()).toEqual(['Bob']);
+  });
+
+  it('keeps shared selections when returning to the generic player page', async () => {
+    component.selection.players.set(['Alice']);
+    component.selection.year.set(null);
+    fixture.destroy();
+
+    const nextFixture = TestBed.createComponent(PlayerStats);
+    await nextFixture.whenStable();
+
+    expect(nextFixture.componentInstance.selection.players()).toEqual(['Alice']);
+    expect(nextFixture.componentInstance.selection.year()).toBeNull();
+    expect(nextFixture.componentInstance.draftPlayers()['Alice']).toHaveLength(2);
+  });
+
+  it('updates the shared selection and route when removing a player', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    component.selection.players.set(['Alice', 'Bob']);
+
+    component.removePlayer('Alice');
+    expect(component.selection.players()).toEqual(['Bob']);
+    expect(navigate).toHaveBeenLastCalledWith(['/player', 'Bob']);
+
+    component.removePlayer('Bob');
+    expect(component.selection.players()).toEqual([]);
+    expect(navigate).toHaveBeenLastCalledWith(['/player']);
   });
 });
