@@ -1,6 +1,6 @@
 <div class="m-4 h-full">
-    <app-settings class="block mb-1" [autoOpenWhenEmpty]="false"></app-settings>
-    <fieldset class="flex flex-wrap items-center gap-2 mb-1" aria-labelledby="archetype-filter-label">
+    <app-settings class="block mb-2" [autoOpenWhenEmpty]="false"></app-settings>
+    <fieldset class="flex flex-wrap items-center gap-2 mb-2" aria-labelledby="archetype-filter-label">
         <span id="archetype-filter-label" class="text-sm basis-full lg:basis-auto">Filtrer par archétype</span>
         @for (archetype of archetypeOptions; track archetype) {
         <button pButton type="button" severity="secondary" size="small"
@@ -17,15 +17,16 @@
     <!-- <p-panel header="Stats couleurs">
         <ng-content #body> -->
     @if (settings.year() === currentYear) {
-    <div class="flex justify-left gap-4 text-sm mb-1">
+    <div class="flex justify-left gap-4 text-sm mb-2">
         <label for="archetype-recent-switch">Parties des {{config.nbMoisActif}} derniers mois</label>
         <p-toggleswitch inputId="archetype-recent-switch" [(ngModel)]="actif" [size]="'small'" [className]="'p-toggleswitch-sm'"></p-toggleswitch>
 
     </div>
     }
 
-    <div class="lg:col-span-6 flex content-center gap-4 text-sm">
+    <div class="lg:col-span-6 flex flex-wrap content-center gap-4 text-sm">
 
+        <span class="flex self-center">Decks : {{ filteredDecks().length }}</span>
         <span class="flex self-center">Trier par:</span>
         <div class="">
             <p-selectbutton [options]="sortOrderOptions" [(ngModel)]="sortOrder" optionLabel="label" optionValue="value"
@@ -49,6 +50,11 @@
             </div>
         </div>
     </div>
+
+    <ul class="mt-2 list-disc list-inside text-sm text-gray-600">
+        <li>Un deck peut avoir 0 ou plusieurs thèmes</li>
+        <li>Autres correspond à des decks sans archétype majeur</li>
+    </ul>
 
     <p-fieldset legend="Decks" [toggleable]="true" [collapsed]="true" class="block mt-4">
         <p-table [value]="filteredDecks()" size="small" [scrollable]="true" sortField="draft.date" [sortOrder]="-1">

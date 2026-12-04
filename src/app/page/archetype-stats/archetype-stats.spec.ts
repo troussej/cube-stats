@@ -42,11 +42,11 @@ describe('ArchetypeStats', () => {
       ]),
     ]);
 
-    expect(component.macroArchetypesData().archetypes).toEqual({ Show_and_tell: { wins: 2, matches: 3 } });
-    expect(component.archetypesData().archetypes).toEqual({ Draw_7: { wins: 2, matches: 3 } });
+    expect(component.macroArchetypesData().archetypes).toEqual({ Show_and_tell: { drafts: 1, wins: 2, matches: 3 } });
+    expect(component.archetypesData().archetypes).toEqual({ Draw_7: { drafts: 1, wins: 2, matches: 3 } });
     expect(component.macroChartData().labels).toEqual(['Show and tell']);
     expect(component.chartData().labels).toEqual(['Draw 7']);
-    expect(component.chartData().datasets[0].data).toEqual([3]);
+    expect(component.chartData().datasets[0].data).toEqual([1]);
   });
 
   it('charts macro archetypes with the same date filter and match-based winrate as themes', () => {
@@ -61,8 +61,8 @@ describe('ArchetypeStats', () => {
     ]);
 
     expect(component.macroArchetypesData()).toEqual({
-      archetypes: { Aggro: { wins: 3, matches: 6 }, Control: { wins: 1, matches: 3 } },
-      total: 9,
+      archetypes: { Aggro: { drafts: 2, wins: 3, matches: 6 }, Control: { drafts: 1, wins: 1, matches: 3 } },
+      total: 2,
     });
     expect(component.macroChartData().labels).toEqual(['Control', 'Aggro']);
     expect(component.macroChartData().datasets[1].data).toEqual([33, 50]);
@@ -70,7 +70,7 @@ describe('ArchetypeStats', () => {
     component.actif.set(false);
     expect(component.macroArchetypesData().archetypes['Combo']).toBeUndefined();
     component.settings.year.set(2000);
-    expect(component.macroArchetypesData().archetypes['Combo']).toEqual({ wins: 2, matches: 2 });
+    expect(component.macroArchetypesData().archetypes['Combo']).toEqual({ drafts: 1, wins: 2, matches: 2 });
   });
 
   it('groups decks without a macro archetype in the Autres column', () => {
@@ -83,16 +83,41 @@ describe('ArchetypeStats', () => {
     ]);
 
     expect(component.macroArchetypesData().archetypes).toEqual({
-      Autres: { wins: 3, matches: 6 },
-      Aggro: { wins: 2, matches: 2 },
+      Autres: { drafts: 2, wins: 3, matches: 6 },
+      Aggro: { drafts: 1, wins: 2, matches: 2 },
     });
     expect(component.macroChartData().labels).toEqual(['Aggro', 'Autres']);
-    expect(component.macroChartData().datasets[0].data).toEqual([2, 6]);
+    expect(component.macroChartData().datasets[0].data).toEqual([1, 2]);
     expect(component.macroChartData().datasets[1].data).toEqual([100, 50]);
+  });
+
+  it('counts drafts once per tag while keeping winrates match-based', () => {
+    component.draftService.drafts.set([
+      new DraftSession('recent', new Date(), [
+        new DraftPlayer('Alice', 'WU aggro/aggro storm/storm', '', 2, 1, 0),
+        new DraftPlayer('Bob', 'BR combo storm reanimator', '', 1, 0, 0),
+        new DraftPlayer('Charlie', 'UG control', '', 0, 0, 0),
+      ]),
+    ]);
+
+    expect(component.archetypesData().archetypes['Storm']).toEqual({ drafts: 2, wins: 3, matches: 4 });
+    expect(component.macroArchetypesData().archetypes['Aggro']).toEqual({ drafts: 1, wins: 2, matches: 3 });
+    expect(component.macroArchetypesData().archetypes['Control']).toEqual({ drafts: 1, wins: 0, matches: 0 });
+    expect(component.chartData().datasets[0].label).toBe('Drafts');
+    expect(component.chartData().datasets[0].data).toEqual([1, 2]);
+    expect(component.chartData().datasets[1].data).toEqual([100, 75]);
+    expect(component.formatDraftsTooltip(2)).toBe('Nb: 2/3 (67%)');
+
+    component.selectedArchetypes.set(['Aggro']);
+    expect(component.filteredDecks()).toHaveLength(1);
+    expect(component.formatDraftsTooltip(1)).toBe('Nb: 1/1 (100%)');
+    component.settings.players.set(['Nobody']);
+    expect(component.formatDraftsTooltip(0)).toBe('Nb: 0/0 (0%)');
   });
 
   it('filters both charts by selected players, year and the current-year cutoff', () => {
     const year = component.currentYear;
+    component.actif.set(true);
     component.cutoffDate = moment(new Date(year, 4, 1));
     component.draftService.drafts.set([
       new DraftSession('recent', new Date(year, 6, 1), [
@@ -108,26 +133,26 @@ describe('ArchetypeStats', () => {
     ]);
 
     expect(component.macroArchetypesData().archetypes).toEqual({
-      Aggro: { wins: 2, matches: 3 },
-      Control: { wins: 1, matches: 2 },
+      Aggro: { drafts: 1, wins: 2, matches: 3 },
+      Control: { drafts: 1, wins: 1, matches: 2 },
     });
     expect(component.archetypesData().archetypes).toEqual({
-      Storm: { wins: 2, matches: 3 },
-      Reanimator: { wins: 1, matches: 2 },
+      Storm: { drafts: 1, wins: 2, matches: 3 },
+      Reanimator: { drafts: 1, wins: 1, matches: 2 },
     });
 
     component.settings.players.set(['Alice']);
-    expect(component.macroArchetypesData().archetypes).toEqual({ Aggro: { wins: 2, matches: 3 } });
-    expect(component.archetypesData().archetypes).toEqual({ Storm: { wins: 2, matches: 3 } });
+    expect(component.macroArchetypesData().archetypes).toEqual({ Aggro: { drafts: 1, wins: 2, matches: 3 } });
+    expect(component.archetypesData().archetypes).toEqual({ Storm: { drafts: 1, wins: 2, matches: 3 } });
 
     component.actif.set(false);
-    expect(component.macroArchetypesData().archetypes['Combo']).toEqual({ wins: 1, matches: 1 });
+    expect(component.macroArchetypesData().archetypes['Combo']).toEqual({ drafts: 1, wins: 1, matches: 1 });
     expect(component.macroArchetypesData().archetypes['Midrange']).toBeUndefined();
 
     component.actif.set(true);
     component.settings.year.set(year - 1);
-    expect(component.macroArchetypesData().archetypes).toEqual({ Midrange: { wins: 0, matches: 1 } });
-    expect(component.archetypesData().archetypes).toEqual({ Lands: { wins: 0, matches: 1 } });
+    expect(component.macroArchetypesData().archetypes).toEqual({ Midrange: { drafts: 1, wins: 0, matches: 1 } });
+    expect(component.archetypesData().archetypes).toEqual({ Lands: { drafts: 1, wins: 0, matches: 1 } });
 
     component.settings.year.set(null);
     component.settings.players.set([]);
@@ -147,27 +172,27 @@ describe('ArchetypeStats', () => {
 
     component.selectedArchetypes.set(['Control', 'Autres']);
     expect(component.archetypesData().archetypes).toEqual({
-      Reanimator: { wins: 1, matches: 2 },
-      Tokens: { wins: 0, matches: 1 },
+      Reanimator: { drafts: 1, wins: 1, matches: 2 },
+      Tokens: { drafts: 1, wins: 0, matches: 1 },
     });
     expect(component.macroArchetypesData().archetypes).toEqual({
-      Control: { wins: 1, matches: 2 },
-      Autres: { wins: 0, matches: 1 },
+      Control: { drafts: 1, wins: 1, matches: 2 },
+      Autres: { drafts: 1, wins: 0, matches: 1 },
     });
     expect(component.macroChartData().labels).not.toContain('Aggro');
     expect(component.filteredDecks()).toHaveLength(2);
 
     component.toggleArchetype('Aggro');
-    expect(component.archetypesData().archetypes['Storm']).toEqual({ wins: 2, matches: 3 });
-    expect(component.archetypesData().archetypes['Reanimator']).toEqual({ wins: 1, matches: 2 });
-    expect(component.macroArchetypesData().archetypes['Aggro']).toEqual({ wins: 3, matches: 5 });
+    expect(component.archetypesData().archetypes['Storm']).toEqual({ drafts: 1, wins: 2, matches: 3 });
+    expect(component.archetypesData().archetypes['Reanimator']).toEqual({ drafts: 1, wins: 1, matches: 2 });
+    expect(component.macroArchetypesData().archetypes['Aggro']).toEqual({ drafts: 2, wins: 3, matches: 5 });
     expect(component.macroChartData().labels).toContain('Aggro');
     component.selectedArchetypes.set(['Control']);
     component.toggleArchetype('Control');
     expect(component.selectedArchetypes()).toEqual([]);
     expect(component.filteredDecks()).toHaveLength(4);
-    expect(component.macroArchetypesData().archetypes['Combo']).toEqual({ wins: 1, matches: 1 });
-    expect(component.archetypesData().archetypes['Storm']).toEqual({ wins: 3, matches: 4 });
+    expect(component.macroArchetypesData().archetypes['Combo']).toEqual({ drafts: 1, wins: 1, matches: 1 });
+    expect(component.archetypesData().archetypes['Storm']).toEqual({ drafts: 2, wins: 3, matches: 4 });
   });
 
   it('toggles archetype filters using pressed buttons', () => {
@@ -187,6 +212,7 @@ describe('ArchetypeStats', () => {
     expect(component.selectedArchetypes()).toEqual([]);
     expect(clearButton.disabled).toBe(true);
     expect(component.filteredDecks()).toHaveLength(2);
+    expect(fixture.nativeElement.textContent).toContain('Decks : 2');
     expect(component.macroChartData().labels).toContain('Combo');
 
     buttons[0].click();
@@ -195,6 +221,7 @@ describe('ArchetypeStats', () => {
     expect(component.selectedArchetypes()).toContain('Aggro');
     expect(component.selectedArchetypes()).toEqual(['Aggro']);
     expect(component.filteredDecks()).toHaveLength(1);
+    expect(fixture.nativeElement.textContent).toContain('Decks : 1');
     expect(component.macroChartData().labels).toEqual(['Aggro']);
     expect(clearButton.disabled).toBe(false);
 
@@ -203,6 +230,7 @@ describe('ArchetypeStats', () => {
     expect(component.selectedArchetypes()).toEqual([]);
     expect(clearButton.disabled).toBe(true);
     expect(component.filteredDecks()).toHaveLength(2);
+    expect(fixture.nativeElement.textContent).toContain('Decks : 2');
     expect(component.macroChartData().labels).toContain('Combo');
     expect(Array.from(buttons, button => (button as Element).getAttribute('aria-pressed')))
       .toEqual(['false', 'false', 'false', 'false', 'false']);
@@ -248,6 +276,7 @@ describe('ArchetypeStats', () => {
     component.selectedArchetypes.set(['Combo']);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('p-table tbody').textContent).toContain('Aucun deck');
+    expect(fixture.nativeElement.textContent).toContain('Decks : 0');
 
     component.settings.year.set(component.currentYear - 1);
     fixture.detectChanges();

@@ -22,7 +22,7 @@ import { TableModule } from 'primeng/table';
 import { DeckTag } from 'app/component/deck-tag/deck-tag';
 import { Times } from '@primeicons/angular';
 
-type ArchetypeTotals = { archetypes: Record<string, { wins: number; matches: number }>; total: number };
+type ArchetypeTotals = { archetypes: Record<string, { drafts: number; wins: number; matches: number }>; total: number };
 
 @Component({
   imports: [CardModule, SelectButtonModule, BaseChartDirective, FormsModule, ToggleSwitchModule, Settings, ButtonModule, DatePipe, RouterLink, FieldsetModule, TableModule, DeckTag, Times],
@@ -39,11 +39,11 @@ export class ArchetypeStats {
   public readonly archetypeOptions = [...this.config.archetypes.macro.map(_.capitalize), 'Autres'];
   public readonly selectedArchetypes = signal<string[]>([]);
 
-  public sortOrder = model<'winrate' | 'occurences'>('occurences');
-  public actif = model<boolean>(true);
+  public sortOrder = model<'winrate' | 'drafts'>('drafts');
+  public actif = model<boolean>(false);
 
   public sortOrderOptions = [
-    { label: 'Occurences', value: 'occurences' },
+    { label: 'Drafts', value: 'drafts' },
     { label: 'Winrate', value: 'winrate' },
   ];
 
@@ -82,21 +82,21 @@ export class ArchetypeStats {
   }
 
   private getArchetypesData(kind: 'themes' | 'archetypes'): ArchetypeTotals {
-    const res: ArchetypeTotals = { archetypes: {}, total: 0 };
+    const res: ArchetypeTotals = { archetypes: {}, total: this.filteredDecks().length };
     const selectedArchetypes = this.selectedArchetypes();
 
     return _.chain(this.filteredDecks())
       .reduce((acc, curr) => {
-        curr.tags[kind].forEach(archetype => {
+        new Set(curr.tags[kind]).forEach(archetype => {
           if (kind === 'archetypes' && selectedArchetypes.length > 0 && !selectedArchetypes.includes(archetype)) {
             return;
           }
           if (!acc.archetypes[archetype]) {
-            acc.archetypes[archetype] = { wins: 0, matches: 0 };
+            acc.archetypes[archetype] = { drafts: 0, wins: 0, matches: 0 };
           }
+          acc.archetypes[archetype].drafts++;
           acc.archetypes[archetype].wins += curr.wins;
           acc.archetypes[archetype].matches += curr.matches;
-          acc.total += curr.matches;
         });
         return acc;
       }, res)
@@ -110,7 +110,7 @@ export class ArchetypeStats {
     const data = _.chain(totals.archetypes)
       .map((d, archetype) => ({
         archetype,
-        occurences: d.matches,
+        drafts: d.drafts,
         winrate: d.matches > 0 ? Math.round((d.wins / d.matches) * 100) : 0,
       }))
       .sortBy(this.sortOrder(), 'asc')
@@ -119,20 +119,20 @@ export class ArchetypeStats {
 
     const dataSet = {
       labels: data.map(item => item.archetype.replaceAll('_', ' ')),
-      occurences: _.map(data, 'occurences'),
+      drafts: _.map(data, 'drafts'),
       winrates: _.map(data, 'winrate'),
     };
     return this.buildBarChartData(dataSet);
   }
 
-  public buildBarChartData(dataSet: { labels: string[], occurences: number[], winrates: number[] }) {
+  public buildBarChartData(dataSet: { labels: string[], drafts: number[], winrates: number[] }) {
 
     return {
       labels: dataSet.labels,
       datasets: [
         {
-          label: 'Occurences',
-          data: dataSet.occurences,
+          label: 'Drafts',
+          data: dataSet.drafts,
           //  borderColor: '#fff',
           // borderWidth: 1,
           backgroundColor: Object.values(this.config.colors),
@@ -152,6 +152,11 @@ export class ArchetypeStats {
     };
   }
 
+  public formatDraftsTooltip(value: number): string {
+    const total = this.filteredDecks().length;
+    const percentage = total > 0 ? Math.round(value / total * 100) : 0;
+    return `Nb: ${value}/${total} (${percentage}%)`;
+  }
 
   public plugins: ChartConfiguration['plugins'] = [ChartDataLabels];
 
@@ -189,10 +194,8 @@ export class ArchetypeStats {
         mode: 'index',
         callbacks: {
           label: (context: any) => {
-            if (context.datasetIndex == 0) { // occurences
-              const value = context.raw || 0;
-              const total = context.chart.data.datasets[0].data.reduce((acc: number, val: number) => acc + val, 0);
-              return `Nb: ${value}/${total} (${((value / total) * 100).toFixed(0)}%)`;
+            if (context.datasetIndex == 0) {
+              return this.formatDraftsTooltip(context.raw || 0);
             } else { // winrate
               const value = context.raw || 0;
               return `Winrate: ${value}%`;
