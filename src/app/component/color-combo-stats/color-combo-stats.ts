@@ -72,9 +72,8 @@ export class ColorComboStats {
         {
           label: 'Winrate',
           data: data.map(item => item.winrate),
-          borderColor: '#fff',
-          borderWidth: 1,
-          backgroundColor: '#222',
+          borderWidth: 0,
+          backgroundColor: '#333',
           borderRadius: 5,
           yAxisID: 'percent',
         },

@@ -146,9 +146,8 @@ export class ArchetypeStats {
         {
           label: 'Winrate',
           data: dataSet.winrates,
-          borderColor: '#fff',
-          borderWidth: 1,
-          backgroundColor: '#222',
+          borderWidth: 0,
+          backgroundColor: '#333',
           borderRadius: 5,
           yAxisID: 'percent',
         }
