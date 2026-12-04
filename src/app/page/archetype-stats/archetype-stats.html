@@ -14,20 +14,9 @@
             <svg data-p-icon="times"></svg>
         </button>
     </fieldset>
-    <!-- <p-panel header="Stats couleurs">
-        <ng-content #body> -->
-    @if (settings.year() === currentYear) {
-    <div class="flex justify-left gap-4 text-sm mb-2">
-        <label for="archetype-recent-switch">Parties des {{config.nbMoisActif}} derniers mois</label>
-        <p-toggleswitch inputId="archetype-recent-switch" [(ngModel)]="actif" [size]="'small'"
-            [className]="'p-toggleswitch-sm'"></p-toggleswitch>
-
-    </div>
-    }
 
     <div class="lg:col-span-6 flex flex-wrap content-center gap-4 text-sm">
 
-        <span class="flex self-center">Decks : {{ filteredDecks().length }}</span>
         <span class="flex self-center">Trier par:</span>
         <div class="">
             <p-selectbutton [options]="sortOrderOptions" [(ngModel)]="sortOrder" optionLabel="label" optionValue="value"
@@ -37,7 +26,7 @@
     </div>
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-2">
         <div class="min-w-0 lg:flex lg:flex-col">
-            <h2 class="text-xl font-bold text-center">Archétypes</h2>
+            <h2 class="text-xl font-bold text-center">Archétypes ({{ filteredDecks().length }} decks)</h2>
             <div class="relative h-80 sm:h-96 lg:h-auto lg:min-h-0 lg:flex-1">
                 <canvas baseChart [data]="macroChartData()" [type]="'bar'" [options]="optionsBar" [plugins]="plugins!"
                     class="lg:absolute lg:inset-0">

@@ -286,7 +286,7 @@ describe('ArchetypeStats', () => {
     expect(component.selectedArchetypes()).toEqual([]);
     expect(clearButton.disabled).toBe(true);
     expect(component.filteredDecks()).toHaveLength(2);
-    expect(fixture.nativeElement.textContent).toContain('Decks : 2');
+    expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Archétypes (2 decks)');
     expect(component.macroChartData().labels).toContain('Combo');
 
     buttons[0].click();
@@ -295,7 +295,7 @@ describe('ArchetypeStats', () => {
     expect(component.selectedArchetypes()).toContain('Aggro');
     expect(component.selectedArchetypes()).toEqual(['Aggro']);
     expect(component.filteredDecks()).toHaveLength(1);
-    expect(fixture.nativeElement.textContent).toContain('Decks : 1');
+    expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Archétypes (1 decks)');
     expect(component.macroChartData().labels).toEqual(['Aggro']);
     expect(clearButton.disabled).toBe(false);
 
@@ -304,7 +304,7 @@ describe('ArchetypeStats', () => {
     expect(component.selectedArchetypes()).toEqual([]);
     expect(clearButton.disabled).toBe(true);
     expect(component.filteredDecks()).toHaveLength(2);
-    expect(fixture.nativeElement.textContent).toContain('Decks : 2');
+    expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Archétypes (2 decks)');
     expect(component.macroChartData().labels).toContain('Combo');
     expect(Array.from(buttons, button => (button as Element).getAttribute('aria-pressed')))
       .toEqual(['false', 'false', 'false', 'false', 'false']);
@@ -350,7 +350,7 @@ describe('ArchetypeStats', () => {
     component.selectedArchetypes.set(['Combo']);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('p-table tbody').textContent).toContain('Aucun deck');
-    expect(fixture.nativeElement.textContent).toContain('Decks : 0');
+    expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Archétypes (0 decks)');
 
     component.settings.year.set(component.currentYear - 1);
     fixture.detectChanges();
@@ -358,18 +358,9 @@ describe('ArchetypeStats', () => {
     expect(component.filteredDecks()[0].player.deck).toBe('UG combo tokens');
   });
 
-  it('shows the recent-month switch only for the current year', () => {
+  it('does not open the player picker automatically', () => {
     fixture.detectChanges();
     expect(fixture.debugElement.query(By.directive(Settings))).toBeTruthy();
     expect(fixture.debugElement.query(By.directive(PlayerPicker)).componentInstance.autoOpenWhenEmpty()).toBe(false);
-    expect(fixture.nativeElement.querySelector('#archetype-recent-switch')).toBeTruthy();
-
-    component.settings.year.set(component.currentYear - 1);
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('#archetype-recent-switch')).toBeNull();
-
-    component.settings.year.set(null);
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('#archetype-recent-switch')).toBeNull();
   });
 });
