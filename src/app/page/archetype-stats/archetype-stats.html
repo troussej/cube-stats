@@ -1,5 +1,14 @@
 <div class="m-4 h-full">
     <app-settings class="block mb-1" [autoOpenWhenEmpty]="false"></app-settings>
+    <fieldset class="flex flex-wrap items-center gap-2 mb-1" aria-labelledby="archetype-filter-label">
+        <span id="archetype-filter-label" class="text-sm basis-full lg:basis-auto">Filtrer par archétype</span>
+        @for (archetype of archetypeOptions; track archetype) {
+        <button pButton type="button" severity="secondary" size="small"
+            [outlined]="!selectedArchetypes().includes(archetype)"
+            [attr.aria-pressed]="selectedArchetypes().includes(archetype)"
+            (click)="toggleArchetype(archetype)">{{ archetype.replaceAll('_', ' ') }}</button>
+        }
+    </fieldset>
     <!-- <p-panel header="Stats couleurs">
         <ng-content #body> -->
     @if (settings.year() === currentYear) {
@@ -36,6 +45,29 @@
         </div>
     </div>
 
+    <p-fieldset legend="Decks" [toggleable]="true" [collapsed]="true" class="block mt-4">
+        <p-table [value]="filteredDecks()" size="small" [scrollable]="true" sortField="draft.date" [sortOrder]="-1">
+            <ng-template #header>
+                <tr>
+                    <th pSortableColumn="draft.date">Date <p-sort-icon field="draft.date" /></th>
+                    <th pSortableColumn="player.name">Joueur <p-sort-icon field="player.name" /></th>
+                    <th pSortableColumn="player.deck">Deck <p-sort-icon field="player.deck" /></th>
+                    <th>Résultat</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-deck>
+                <tr>
+                    <td>{{ deck.draft.date | date:'dd/MM/yyyy' }}</td>
+                    <td><a class="hover:underline" [routerLink]="['/player', deck.player.name]">{{ deck.player.name }}</a></td>
+                    <td><app-deck-tag [deckDescription]="deck.player.deck" [deckImg]="deck.player.deckImg"></app-deck-tag></td>
+                    <td>{{ deck.player.result() }}</td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr><td colspan="4">Aucun deck ne correspond aux filtres.</td></tr>
+            </ng-template>
+        </p-table>
+    </p-fieldset>
 
     <!--</ng-content>
      </p-panel> -->

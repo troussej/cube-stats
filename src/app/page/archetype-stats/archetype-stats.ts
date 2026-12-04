@@ -1,5 +1,7 @@
-import { Component, computed, inject, model } from '@angular/core';
+import { Component, computed, inject, model, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 
 import { CardModule } from 'primeng/card';
@@ -14,11 +16,15 @@ import { BaseChartDirective } from 'ng2-charts';
 import { extractDeckArchetypes } from 'app/model/deck-archetypes';
 import { Settings } from 'app/component/settings/settings';
 import { SettingsService } from 'app/service/settings.service';
+import { ButtonModule } from 'primeng/button';
+import { FieldsetModule } from 'primeng/fieldset';
+import { TableModule } from 'primeng/table';
+import { DeckTag } from 'app/component/deck-tag/deck-tag';
 
 type ArchetypeTotals = { archetypes: Record<string, { wins: number; matches: number }>; total: number };
 
 @Component({
-  imports: [CardModule, SelectButtonModule, BaseChartDirective, FormsModule, ToggleSwitchModule, Settings],
+  imports: [CardModule, SelectButtonModule, BaseChartDirective, FormsModule, ToggleSwitchModule, Settings, ButtonModule, DatePipe, RouterLink, FieldsetModule, TableModule, DeckTag],
   selector: 'app-archetype-stats',
   styleUrl: './archetype-stats.css',
   templateUrl: './archetype-stats.html',
@@ -29,6 +35,8 @@ export class ArchetypeStats {
   public config = inject(ConfigService).config;
   public settings = inject(SettingsService);
   public readonly currentYear = new Date().getFullYear();
+  public readonly archetypeOptions = [...this.config.archetypes.macro.map(_.capitalize), 'Autres'];
+  public readonly selectedArchetypes = signal([...this.archetypeOptions]);
 
   public sortOrder = model<'winrate' | 'occurences'>('occurences');
   public actif = model<boolean>(true);
@@ -40,27 +48,47 @@ export class ArchetypeStats {
 
   public cutoffDate = moment().add(-1 * this.config.nbMoisActif, 'months');
 
-  public archetypesData = computed(() => this.getArchetypesData(deck => this.extractArchetypes(deck)));
-  public macroArchetypesData = computed(() => this.getArchetypesData(deck => this.extractMacroArchetypes(deck)));
-
-  private getArchetypesData(extract: (deck: string) => string[]): ArchetypeTotals {
-    const res: ArchetypeTotals = { archetypes: {}, total: 0 };
+  public readonly filteredDecks = computed(() => {
     const year = this.settings.year();
     const players = this.settings.players();
     const useCutoff = year === this.currentYear && this.actif();
+    const selectedArchetypes = this.selectedArchetypes();
 
     return _.chain(this.draftService.drafts())
       .filter(d => (year === null || moment(d.date).year() === year) &&
         (!useCutoff || moment(d.date).isAfter(this.cutoffDate)))
-      .flatMap(d => d.players)
-      .filter(p => players.length === 0 || players.includes(p.name))
-      .map(p => ({
-        archetypes: extract(p.deck),
-        wins: p.wins,
-        matches: p.wins + p.losses + p.draws,
+      .flatMap(draft => draft.players.map(player => ({ draft, player })))
+      .filter(({ player }) => players.length === 0 || players.includes(player.name))
+      .map(({ draft, player }) => ({
+        draft,
+        player,
+        tags: extractDeckArchetypes(player.deck, this.config),
+        wins: player.wins,
+        matches: player.wins + player.losses + player.draws,
       }))
+      .filter(deck => deck.tags.archetypes.some(archetype => selectedArchetypes.includes(archetype)))
+      .value();
+  });
+
+  public archetypesData = computed(() => this.getArchetypesData('themes'));
+  public macroArchetypesData = computed(() => this.getArchetypesData('archetypes'));
+
+  public toggleArchetype(archetype: string) {
+    this.selectedArchetypes.update(selected => selected.includes(archetype)
+      ? selected.filter(name => name !== archetype)
+      : [...selected, archetype]);
+  }
+
+  private getArchetypesData(kind: 'themes' | 'archetypes'): ArchetypeTotals {
+    const res: ArchetypeTotals = { archetypes: {}, total: 0 };
+    const selectedArchetypes = this.selectedArchetypes();
+
+    return _.chain(this.filteredDecks())
       .reduce((acc, curr) => {
-        curr.archetypes.forEach(archetype => {
+        curr.tags[kind].forEach(archetype => {
+          if (kind === 'archetypes' && !selectedArchetypes.includes(archetype)) {
+            return;
+          }
           if (!acc.archetypes[archetype]) {
             acc.archetypes[archetype] = { wins: 0, matches: 0 };
           }
@@ -70,16 +98,7 @@ export class ArchetypeStats {
         });
         return acc;
       }, res)
-      .value()
-
-  }
-
-  extractArchetypes(deckName: string): string[] {
-    return extractDeckArchetypes(deckName, this.config).themes;
-  }
-
-  private extractMacroArchetypes(deckName: string): string[] {
-    return extractDeckArchetypes(deckName, this.config).archetypes;
+      .value();
   }
 
   public chartData = computed(() => this.getChartData(this.archetypesData()));

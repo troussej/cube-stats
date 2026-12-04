@@ -1,9 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
 import { PlayerPicker } from 'app/component/player-picker/player-picker';
 import { Settings } from 'app/component/settings/settings';
+import { extractDeckArchetypes } from 'app/model/deck-archetypes';
 import { DraftPlayer, DraftSession } from 'app/model/model';
 import moment from 'moment';
+import { Fieldset } from 'primeng/fieldset';
 import { ArchetypeStats } from './archetype-stats';
 
 describe('ArchetypeStats', () => {
@@ -13,6 +16,7 @@ describe('ArchetypeStats', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ArchetypeStats],
+      providers: [provideRouter([])],
     })
       .overrideComponent(PlayerPicker, { set: { template: '' } })
       .compileComponents();
@@ -27,11 +31,12 @@ describe('ArchetypeStats', () => {
   });
 
   it('excludes macro archetypes while retaining other archetypes', () => {
-    expect(component.extractArchetypes('WU Aggro/control COMBO/Midrange reanimator')).toEqual(['Reanimator']);
+    expect(extractDeckArchetypes('WU Aggro/control COMBO/Midrange reanimator', component.config).themes).toEqual(['Reanimator']);
   });
 
   it('displays spaces in chart labels without splitting or changing the underlying tags', () => {
     component.config.archetypes.macro.push('show_and_tell');
+    component.selectedArchetypes.update(selected => [...selected, 'Show_and_tell']);
     component.draftService.drafts.set([
       new DraftSession('recent', new Date(), [
         new DraftPlayer('Alice', 'WU show and tell draw 7', '', 2, 1, 0),
@@ -129,6 +134,96 @@ describe('ArchetypeStats', () => {
     component.settings.players.set([]);
     expect(Object.keys(component.macroArchetypesData().archetypes)).toEqual(['Aggro', 'Control', 'Combo', 'Midrange']);
     expect(Object.keys(component.archetypesData().archetypes)).toEqual(['Storm', 'Reanimator', 'Tokens', 'Lands']);
+  });
+
+  it('filters decks by any selected archetype, including unclassified decks', () => {
+    component.draftService.drafts.set([
+      new DraftSession('recent', new Date(), [
+        new DraftPlayer('Alice', 'WU aggro storm', '', 2, 1, 0),
+        new DraftPlayer('Alice', 'BR control/aggro reanimator', '', 1, 1, 0),
+        new DraftPlayer('Alice', 'UG combo storm', '', 1, 0, 0),
+        new DraftPlayer('Alice', 'RG tokens', '', 0, 1, 0),
+      ]),
+    ]);
+
+    component.selectedArchetypes.set(['Control', 'Autres']);
+    expect(component.archetypesData().archetypes).toEqual({
+      Reanimator: { wins: 1, matches: 2 },
+      Tokens: { wins: 0, matches: 1 },
+    });
+    expect(component.macroArchetypesData().archetypes).toEqual({
+      Control: { wins: 1, matches: 2 },
+      Autres: { wins: 0, matches: 1 },
+    });
+    expect(component.macroChartData().labels).not.toContain('Aggro');
+    expect(component.filteredDecks()).toHaveLength(2);
+
+    component.toggleArchetype('Aggro');
+    expect(component.archetypesData().archetypes['Storm']).toEqual({ wins: 2, matches: 3 });
+    expect(component.archetypesData().archetypes['Reanimator']).toEqual({ wins: 1, matches: 2 });
+    expect(component.macroArchetypesData().archetypes['Aggro']).toEqual({ wins: 3, matches: 5 });
+    expect(component.macroChartData().labels).toContain('Aggro');
+    component.selectedArchetypes.set([]);
+    expect(component.archetypesData().archetypes).toEqual({});
+    expect(component.macroArchetypesData().archetypes).toEqual({});
+  });
+
+  it('toggles archetype filters using pressed buttons', () => {
+    fixture.detectChanges();
+    const buttons = fixture.nativeElement.querySelectorAll('fieldset[aria-labelledby="archetype-filter-label"] button');
+    expect(buttons.length).toBe(5);
+    expect(buttons[0].textContent.trim()).toBe('Aggro');
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+
+    buttons[0].click();
+    fixture.detectChanges();
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('false');
+    expect(component.selectedArchetypes()).not.toContain('Aggro');
+
+    buttons[0].click();
+    fixture.detectChanges();
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+    expect(component.selectedArchetypes()).toContain('Aggro');
+  });
+
+  it('displays the filtered decks in a collapsed fieldset and updates the table with the filters', () => {
+    const now = new Date();
+    component.draftService.drafts.set([
+      new DraftSession('recent', now, [
+        new DraftPlayer('Alice', 'WU aggro storm', '', 2, 1, 0),
+        new DraftPlayer('Bob', 'BR control reanimator', '', 1, 1, 1),
+      ]),
+      new DraftSession('previous', new Date(component.currentYear - 1, 0, 1), [
+        new DraftPlayer('Alice', 'UG combo tokens', '', 1, 0, 0),
+      ]),
+    ]);
+    fixture.detectChanges();
+
+    const fieldset = fixture.debugElement.query(By.directive(Fieldset)).componentInstance as Fieldset;
+    expect(fieldset.collapsed()).toBe(true);
+    fieldset.collapsed.set(false);
+    fixture.detectChanges();
+
+    let rows = fixture.nativeElement.querySelectorAll('p-table tbody tr');
+    expect(rows.length).toBe(2);
+    expect(rows[0].textContent).toContain('Alice');
+    expect(rows[0].textContent).toContain('2-1');
+    expect(rows[1].textContent).toContain('Bob');
+
+    component.settings.players.set(['Alice']);
+    fixture.detectChanges();
+    rows = fixture.nativeElement.querySelectorAll('p-table tbody tr');
+    expect(rows.length).toBe(1);
+    expect(rows[0].textContent).toContain('Alice');
+
+    component.selectedArchetypes.set(['Combo']);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('p-table tbody').textContent).toContain('Aucun deck');
+
+    component.settings.year.set(component.currentYear - 1);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('p-table tbody').textContent).toContain('Alice');
+    expect(component.filteredDecks()[0].player.deck).toBe('UG combo tokens');
   });
 
   it('shows the recent-month switch only for the current year', () => {
