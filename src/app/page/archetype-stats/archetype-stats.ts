@@ -14,6 +14,7 @@ import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { BaseChartDirective } from 'ng2-charts';
 import { extractDeckArchetypes } from 'app/model/deck-archetypes';
+import { extractColorInfo } from 'app/model/deck-colors';
 import { Settings } from 'app/component/settings/settings';
 import { SettingsService } from 'app/service/settings.service';
 import { ButtonModule } from 'primeng/button';
@@ -25,6 +26,7 @@ import { ColorComboStats } from 'app/component/color-combo-stats/color-combo-sta
 import { TabsModule } from 'primeng/tabs';
 
 type ArchetypeTotals = { archetypes: Record<string, { drafts: number; wins: number; matches: number }>; total: number };
+type DeckColor = keyof ConfigService['config']['colors'];
 
 @Component({
   imports: [CardModule, SelectButtonModule, BaseChartDirective, FormsModule, ToggleSwitchModule, Settings, ButtonModule, DatePipe, RouterLink, FieldsetModule, TableModule, DeckTag, Times, ColorComboStats, TabsModule],
@@ -40,6 +42,14 @@ export class ArchetypeStats {
   public readonly currentYear = new Date().getFullYear();
   public readonly archetypeOptions = [...this.config.archetypes.macro.map(_.capitalize), 'Autres'];
   public readonly selectedArchetypes = signal<string[]>([]);
+  public readonly colorOptions: { color: DeckColor; label: string }[] = [
+    { color: 'W', label: 'Blanc' },
+    { color: 'U', label: 'Bleu' },
+    { color: 'B', label: 'Noir' },
+    { color: 'R', label: 'Rouge' },
+    { color: 'G', label: 'Vert' },
+  ];
+  public readonly selectedColors = signal<DeckColor[]>([]);
 
   public sortOrder = model<'winrate' | 'drafts'>('drafts');
   public actif = model<boolean>(false);
@@ -56,12 +66,20 @@ export class ArchetypeStats {
     const players = this.settings.players();
     const useCutoff = year === this.currentYear && this.actif();
     const selectedArchetypes = this.selectedArchetypes();
+    const selectedColors = this.selectedColors();
 
     return _.chain(this.draftService.drafts())
       .filter(d => (year === null || moment(d.date).year() === year) &&
         (!useCutoff || moment(d.date).isAfter(this.cutoffDate)))
       .flatMap(draft => draft.players.map(player => ({ draft, player })))
       .filter(({ player }) => players.length === 0 || players.includes(player.name))
+      .filter(({ player }) => {
+        if (selectedColors.length === 0) {
+          return true;
+        }
+        const colors = extractColorInfo(player.deck, this.config).colors;
+        return selectedColors.every(color => colors.includes(color));
+      })
       .map(({ draft, player }) => ({
         draft,
         player,
@@ -90,6 +108,12 @@ export class ArchetypeStats {
     this.selectedArchetypes.update(selected => selected.includes(archetype)
       ? selected.filter(name => name !== archetype)
       : [...selected, archetype]);
+  }
+
+  public toggleColor(color: DeckColor) {
+    this.selectedColors.update(selected => selected.includes(color)
+      ? selected.filter(selectedColor => selectedColor !== color)
+      : [...selected, color]);
   }
 
   public selectArchetypeFromChart(event: { active?: object[] }) {

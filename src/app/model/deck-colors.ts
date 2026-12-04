@@ -5,7 +5,7 @@ type ColorConfig = Pick<ConfigService['config'], 'deckNameRegex'>;
 
 export function extractColorInfo(deck: string, config: ColorConfig) {
   const match = config.deckNameRegex.exec(deck);
-  const colors = match ? match[1].split('') : [];
+  const colors = match ? [...new Set(match[1].toUpperCase())] : [];
   return {
     archetype: match ? match[3] : '',
     colors: _.sortBy(colors),

@@ -1,20 +1,41 @@
 <div class="m-4 h-full">
     <app-settings class="block mb-2" [autoOpenWhenEmpty]="false"></app-settings>
-    <fieldset class="flex flex-wrap items-center gap-2 mb-2" aria-labelledby="archetype-filter-label">
-        <span id="archetype-filter-label" class="text-sm basis-full lg:basis-auto">Filtrer par archétype</span>
-        @for (archetype of archetypeOptions; track archetype) {
-        <button pButton type="button" severity="secondary" size="small" class="archetype-toggle"
-            [outlined]="!selectedArchetypes().includes(archetype)"
-            [style.--archetype-color]="archetypeColor(archetype)"
-            [attr.aria-pressed]="selectedArchetypes().includes(archetype)"
-            (click)="toggleArchetype(archetype)">{{ archetype.replaceAll('_', ' ') }}</button>
-        }
-        <button pButton type="button" severity="secondary" size="small" [text]="true" [rounded]="true"
-            aria-label="Effacer les filtres d'archétypes" [disabled]="selectedArchetypes().length === 0"
-            (click)="selectedArchetypes.set([])">
-            <svg data-p-icon="times"></svg>
-        </button>
-    </fieldset>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 mb-2">
+        <fieldset class="flex flex-wrap items-center gap-2" aria-labelledby="archetype-filter-label">
+            <span id="archetype-filter-label" class="text-sm basis-full lg:basis-auto">Archétypes :</span>
+            @for (archetype of archetypeOptions; track archetype) {
+            <button pButton type="button" severity="secondary" size="small" class="colored-filter-toggle"
+                [outlined]="!selectedArchetypes().includes(archetype)"
+                [style.--filter-color]="archetypeColor(archetype)"
+                [attr.aria-pressed]="selectedArchetypes().includes(archetype)"
+                (click)="toggleArchetype(archetype)">{{ archetype.replaceAll('_', ' ') }}</button>
+            }
+            <button pButton type="button" severity="secondary" size="small" [text]="true" [rounded]="true"
+                aria-label="Effacer les filtres d'archétypes" [disabled]="selectedArchetypes().length === 0"
+                (click)="selectedArchetypes.set([])">
+                <svg data-p-icon="times"></svg>
+            </button>
+        </fieldset>
+
+        <fieldset class="flex flex-wrap items-center gap-2" aria-labelledby="color-filter-label">
+            <span id="color-filter-label" class="text-sm basis-full lg:basis-auto">Couleurs :</span>
+            @for (option of colorOptions; track option.color) {
+            <button pButton type="button" severity="secondary" size="small" class="colored-filter-toggle"
+                [outlined]="!selectedColors().includes(option.color)"
+                [style.--filter-color]="config.colors[option.color]"
+                [attr.aria-label]="option.label"
+                [attr.aria-pressed]="selectedColors().includes(option.color)"
+                (click)="toggleColor(option.color)">
+                <i class="ms ms-{{ option.color.toLowerCase() }}" aria-hidden="true"></i>
+            </button>
+            }
+            <button pButton type="button" severity="secondary" size="small" [text]="true" [rounded]="true"
+                aria-label="Effacer les filtres de couleurs" [disabled]="selectedColors().length === 0"
+                (click)="selectedColors.set([])">
+                <svg data-p-icon="times"></svg>
+            </button>
+        </fieldset>
+    </div>
 
     <div class="lg:col-span-6 flex flex-wrap content-center gap-4 text-sm">
 

@@ -268,6 +268,89 @@ describe('ArchetypeStats', () => {
     expect(colorChart.chartData().labels).toEqual(['WU', 'BR', 'UG', 'RG']);
   });
 
+  it('filters all charts by decks containing the selected main colors and combines other filters', () => {
+    const year = component.currentYear;
+    component.draftService.drafts.set([
+      new DraftSession('current', new Date(year, 6, 1), [
+        new DraftPlayer('Alice', 'W(U) aggro storm', '', 2, 1, 0),
+        new DraftPlayer('Alice', 'UW(B) control reanimator', '', 1, 1, 0),
+        new DraftPlayer('Bob', 'wuU aggro storm', '', 2, 1, 0),
+        new DraftPlayer('Cara', 'WUB combo tokens', '', 1, 0, 0),
+        new DraftPlayer('Dana', 'UG control lands', '', 1, 1, 0),
+      ]),
+      new DraftSession('previous', new Date(year - 1, 6, 1), [
+        new DraftPlayer('Alice', 'WU combo tokens', '', 1, 0, 0),
+      ]),
+    ]);
+    fixture.detectChanges();
+
+    const buttons: NodeListOf<HTMLButtonElement> =
+      fixture.nativeElement.querySelectorAll('fieldset[aria-labelledby="color-filter-label"] button[aria-pressed]');
+    const clearButton: HTMLButtonElement =
+      fixture.nativeElement.querySelector('button[aria-label="Effacer les filtres de couleurs"]');
+    expect(Array.from(buttons, button => button.getAttribute('aria-label')))
+      .toEqual(['Blanc', 'Bleu', 'Noir', 'Rouge', 'Vert']);
+    expect(Array.from(buttons, button => button.querySelector('i')?.classList.contains('ms'))).toEqual([true, true, true, true, true]);
+    expect(clearButton.disabled).toBe(true);
+    expect(component.filteredDecks()).toHaveLength(5);
+
+    fixture.nativeElement.querySelectorAll('[role="tab"]')[1].click();
+    fixture.detectChanges();
+    const colorChart = fixture.debugElement.query(By.directive(ColorComboStats)).componentInstance as ColorComboStats;
+    buttons[0].click();
+    fixture.detectChanges();
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+    expect(component.filteredDecks().map(deck => deck.player.deck))
+      .toEqual(['W(U) aggro storm', 'UW(B) control reanimator', 'wuU aggro storm', 'WUB combo tokens']);
+    expect(component.macroChartData().labels).toEqual(['Control', 'Combo', 'Aggro']);
+    expect(component.chartData().labels).toEqual(['Reanimator', 'Tokens', 'Storm']);
+    expect(colorChart.chartData().labels).toEqual(['W', 'WUB', 'WU']);
+
+    buttons[1].click();
+    fixture.detectChanges();
+    expect(component.filteredDecks().map(deck => deck.player.deck))
+      .toEqual(['UW(B) control reanimator', 'wuU aggro storm', 'WUB combo tokens']);
+    expect(component.macroChartData().labels).toEqual(['Control', 'Aggro', 'Combo']);
+    expect(component.chartData().labels).toEqual(['Reanimator', 'Storm', 'Tokens']);
+    expect(colorChart.chartData().labels).toEqual(['WUB', 'WU']);
+    expect(colorChart.chartData().datasets[0].data).toEqual([1, 2]);
+
+    buttons[1].click();
+    fixture.detectChanges();
+    expect(component.selectedColors()).toEqual(['W']);
+    expect(colorChart.chartData().labels).toEqual(['W', 'WUB', 'WU']);
+    buttons[1].click();
+    fixture.detectChanges();
+
+    component.settings.year.set(year - 1);
+    fixture.detectChanges();
+    expect(component.macroChartData().labels).toEqual(['Combo']);
+    expect(component.chartData().labels).toEqual(['Tokens']);
+    expect(colorChart.chartData().datasets[0].data).toEqual([1]);
+
+    component.settings.year.set(year);
+    component.settings.players.set(['Alice']);
+    component.selectedArchetypes.set(['Control']);
+    fixture.detectChanges();
+    expect(component.filteredDecks().map(deck => deck.player.deck)).toEqual(['UW(B) control reanimator']);
+    expect(component.macroChartData().labels).toEqual(['Control']);
+    expect(component.chartData().labels).toEqual(['Reanimator']);
+    expect(colorChart.chartData().datasets[0].data).toEqual([1]);
+
+    buttons[2].click();
+    fixture.detectChanges();
+    expect(component.filteredDecks()).toHaveLength(0);
+    expect(component.macroChartData().labels).toEqual([]);
+    expect(component.chartData().labels).toEqual([]);
+    expect(colorChart.chartData().labels).toEqual([]);
+    clearButton.click();
+    fixture.detectChanges();
+    expect(component.selectedColors()).toEqual([]);
+    expect(clearButton.disabled).toBe(true);
+    expect(component.selectedArchetypes()).toEqual(['Control']);
+    expect(component.filteredDecks().map(deck => deck.player.deck)).toEqual(['UW(B) control reanimator']);
+  });
+
   it('filters decks by any selected archetype, including unclassified decks', () => {
     component.draftService.drafts.set([
       new DraftSession('recent', new Date(), [
@@ -314,7 +397,7 @@ describe('ArchetypeStats', () => {
     const buttons = fixture.nativeElement.querySelectorAll('fieldset[aria-labelledby="archetype-filter-label"] button[aria-pressed]');
     const clearButton: HTMLButtonElement = fixture.nativeElement.querySelector('button[aria-label="Effacer les filtres d\'archétypes"]');
     expect(buttons.length).toBe(5);
-    expect(Array.from(buttons, button => (button as HTMLElement).style.getPropertyValue('--archetype-color')))
+    expect(Array.from(buttons, button => (button as HTMLElement).style.getPropertyValue('--filter-color')))
       .toEqual([component.config.colors.W, component.config.colors.U, component.config.colors.B,
         component.config.colors.R, component.config.colors.G]);
     expect(buttons[0].textContent.trim()).toBe('Aggro');
@@ -329,7 +412,7 @@ describe('ArchetypeStats', () => {
     buttons[0].click();
     fixture.detectChanges();
     expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
-    expect(buttons[0].style.getPropertyValue('--archetype-color')).toBe(component.config.colors.W);
+    expect(buttons[0].style.getPropertyValue('--filter-color')).toBe(component.config.colors.W);
     expect(component.selectedArchetypes()).toContain('Aggro');
     expect(component.selectedArchetypes()).toEqual(['Aggro']);
     expect(component.filteredDecks()).toHaveLength(1);
