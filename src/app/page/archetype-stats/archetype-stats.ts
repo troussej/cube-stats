@@ -78,11 +78,30 @@ export class ArchetypeStats {
 
   public archetypesData = computed(() => this.getArchetypesData('themes'));
   public macroArchetypesData = computed(() => this.getArchetypesData('archetypes'));
+  private readonly archetypeColors = [
+    this.config.colors.W, this.config.colors.U, this.config.colors.B, this.config.colors.R, this.config.colors.G,
+  ];
+
+  public archetypeColor(archetype: string): string {
+    return this.archetypeColors[this.archetypeOptions.indexOf(archetype)] ?? '#808080';
+  }
 
   public toggleArchetype(archetype: string) {
     this.selectedArchetypes.update(selected => selected.includes(archetype)
       ? selected.filter(name => name !== archetype)
       : [...selected, archetype]);
+  }
+
+  public selectArchetypeFromChart(event: { active?: object[] }) {
+    const active = event.active?.[0];
+    if (!active || !('index' in active) || typeof active.index !== 'number') {
+      return;
+    }
+
+    const archetype = this.macroChartData().archetypeKeys[active.index];
+    if (archetype) {
+      this.selectedArchetypes.set([archetype]);
+    }
   }
 
   private getArchetypesData(kind: 'themes' | 'archetypes'): ArchetypeTotals {
@@ -108,7 +127,19 @@ export class ArchetypeStats {
   }
 
   public chartData = computed(() => this.getChartData(this.archetypesData()));
-  public macroChartData = computed(() => this.getChartData(this.macroArchetypesData()));
+  public macroChartData = computed(() => {
+    const chart = this.getChartData(this.macroArchetypesData());
+    return {
+      ...chart,
+      datasets: [
+        {
+          ...chart.datasets[0],
+          backgroundColor: chart.archetypeKeys.map(archetype => this.archetypeColor(archetype)),
+        },
+        chart.datasets[1],
+      ],
+    };
+  });
 
   private getChartData(totals: ArchetypeTotals) {
     const data = _.chain(totals.archetypes)
@@ -126,7 +157,10 @@ export class ArchetypeStats {
       drafts: _.map(data, 'drafts'),
       winrates: _.map(data, 'winrate'),
     };
-    return this.buildBarChartData(dataSet);
+    return {
+      ...this.buildBarChartData(dataSet),
+      archetypeKeys: data.map(item => item.archetype),
+    };
   }
 
   public buildBarChartData(dataSet: { labels: string[], drafts: number[], winrates: number[] }) {

@@ -7,6 +7,7 @@ import { ColorComboStats } from 'app/component/color-combo-stats/color-combo-sta
 import { extractDeckArchetypes } from 'app/model/deck-archetypes';
 import { DraftPlayer, DraftSession } from 'app/model/model';
 import moment from 'moment';
+import { BaseChartDirective } from 'ng2-charts';
 import { Fieldset } from 'primeng/fieldset';
 import { vi } from 'vitest';
 import { ArchetypeStats } from './archetype-stats';
@@ -100,6 +101,39 @@ describe('ArchetypeStats', () => {
     expect(component.macroChartData().labels).toEqual(['Aggro', 'Autres']);
     expect(component.macroChartData().datasets[0].data).toEqual([1, 2]);
     expect(component.macroChartData().datasets[1].data).toEqual([100, 50]);
+  });
+
+  it('keeps WUBRG colors assigned to archetypes when sorting and filtering', () => {
+    component.draftService.drafts.set([
+      new DraftSession('recent', new Date(), [
+        new DraftPlayer('Alice', 'WU aggro', '', 0, 1, 0),
+        new DraftPlayer('Bob', 'BR control', '', 1, 0, 0),
+        new DraftPlayer('Charlie', 'UG combo', '', 1, 1, 0),
+        new DraftPlayer('Dana', 'RG midrange', '', 2, 1, 0),
+        new DraftPlayer('Eve', 'W tokens', '', 0, 1, 0),
+      ]),
+    ]);
+
+    const expected = {
+      Aggro: component.config.colors.W,
+      Control: component.config.colors.U,
+      Combo: component.config.colors.B,
+      Midrange: component.config.colors.R,
+      Autres: component.config.colors.G,
+    };
+    const chartColors = () => {
+      const chart = component.macroChartData();
+      return Object.fromEntries(chart.archetypeKeys.map((key, index) =>
+        [key, chart.datasets[0].backgroundColor[index]]));
+    };
+
+    expect(chartColors()).toEqual(expected);
+    component.sortOrder.set('winrate');
+    expect(chartColors()).toEqual(expected);
+    component.selectedArchetypes.set(['Control', 'Autres']);
+    expect(chartColors()).toEqual({ Control: expected.Control, Autres: expected.Autres });
+    component.selectedArchetypes.set(['Midrange']);
+    expect(chartColors()).toEqual({ Midrange: expected.Midrange });
   });
 
   it('counts drafts once per tag while keeping winrates match-based', () => {
@@ -280,6 +314,9 @@ describe('ArchetypeStats', () => {
     const buttons = fixture.nativeElement.querySelectorAll('fieldset[aria-labelledby="archetype-filter-label"] button[aria-pressed]');
     const clearButton: HTMLButtonElement = fixture.nativeElement.querySelector('button[aria-label="Effacer les filtres d\'archétypes"]');
     expect(buttons.length).toBe(5);
+    expect(Array.from(buttons, button => (button as HTMLElement).style.getPropertyValue('--archetype-color')))
+      .toEqual([component.config.colors.W, component.config.colors.U, component.config.colors.B,
+        component.config.colors.R, component.config.colors.G]);
     expect(buttons[0].textContent.trim()).toBe('Aggro');
     expect(Array.from(buttons, button => (button as Element).getAttribute('aria-pressed')))
       .toEqual(['false', 'false', 'false', 'false', 'false']);
@@ -292,6 +329,7 @@ describe('ArchetypeStats', () => {
     buttons[0].click();
     fixture.detectChanges();
     expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+    expect(buttons[0].style.getPropertyValue('--archetype-color')).toBe(component.config.colors.W);
     expect(component.selectedArchetypes()).toContain('Aggro');
     expect(component.selectedArchetypes()).toEqual(['Aggro']);
     expect(component.filteredDecks()).toHaveLength(1);
@@ -315,6 +353,38 @@ describe('ArchetypeStats', () => {
     fixture.detectChanges();
     expect(component.selectedArchetypes()).toEqual([]);
     expect(component.filteredDecks()).toHaveLength(2);
+  });
+
+  it('selects only the archetype of a clicked chart bar', () => {
+    component.draftService.drafts.set([
+      new DraftSession('recent', new Date(), [
+        new DraftPlayer('Alice', 'WU aggro storm', '', 2, 1, 0),
+        new DraftPlayer('Bob', 'BR control reanimator', '', 1, 1, 0),
+        new DraftPlayer('Charlie', 'UG tokens', '', 0, 1, 0),
+      ]),
+    ]);
+    component.sortOrder.set('winrate');
+    component.selectedArchetypes.set(['Aggro', 'Control']);
+    fixture.detectChanges();
+
+    const chart = fixture.debugElement.queryAll(By.directive(BaseChartDirective))[0].injector.get(BaseChartDirective);
+    chart.chartClick.emit({ active: [] });
+    expect(component.selectedArchetypes()).toEqual(['Aggro', 'Control']);
+
+    chart.chartClick.emit({ active: [{ index: component.macroChartData().labels.indexOf('Control'), datasetIndex: 1 }] });
+    fixture.detectChanges();
+    expect(component.selectedArchetypes()).toEqual(['Control']);
+    expect(component.filteredDecks().map(deck => deck.player.name)).toEqual(['Bob']);
+    expect(fixture.nativeElement.querySelectorAll('fieldset[aria-labelledby="archetype-filter-label"] button[aria-pressed]')[1]
+      .getAttribute('aria-pressed')).toBe('true');
+
+    chart.chartClick.emit({ active: [{ index: 0, datasetIndex: 0 }] });
+    expect(component.selectedArchetypes()).toEqual(['Control']);
+
+    component.selectedArchetypes.set([]);
+    chart.chartClick.emit({ active: [{ index: component.macroChartData().labels.indexOf('Autres'), datasetIndex: 0 }] });
+    expect(component.selectedArchetypes()).toEqual(['Autres']);
+    expect(component.filteredDecks().map(deck => deck.player.name)).toEqual(['Charlie']);
   });
 
   it('displays the filtered decks in a collapsed fieldset and updates the table with the filters', () => {

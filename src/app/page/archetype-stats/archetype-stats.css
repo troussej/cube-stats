@@ -1,0 +1,20 @@
+button.archetype-toggle[aria-pressed="false"] {
+    background: transparent;
+    border-color: var(--archetype-color);
+    color: var(--archetype-color);
+}
+
+button.archetype-toggle[aria-pressed="false"]:hover {
+    background: color-mix(in srgb, var(--archetype-color) 15%, transparent);
+}
+
+button.archetype-toggle[aria-pressed="true"] {
+    background: var(--archetype-color);
+    border-color: var(--archetype-color);
+    color: #18181b;
+}
+
+button.archetype-toggle:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}

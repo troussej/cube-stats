@@ -3,8 +3,9 @@
     <fieldset class="flex flex-wrap items-center gap-2 mb-2" aria-labelledby="archetype-filter-label">
         <span id="archetype-filter-label" class="text-sm basis-full lg:basis-auto">Filtrer par archétype</span>
         @for (archetype of archetypeOptions; track archetype) {
-        <button pButton type="button" severity="secondary" size="small"
+        <button pButton type="button" severity="secondary" size="small" class="archetype-toggle"
             [outlined]="!selectedArchetypes().includes(archetype)"
+            [style.--archetype-color]="archetypeColor(archetype)"
             [attr.aria-pressed]="selectedArchetypes().includes(archetype)"
             (click)="toggleArchetype(archetype)">{{ archetype.replaceAll('_', ' ') }}</button>
         }
@@ -29,6 +30,7 @@
             <h2 class="text-xl font-bold text-center">Archétypes ({{ filteredDecks().length }} decks)</h2>
             <div class="relative h-80 sm:h-96 lg:h-auto lg:min-h-0 lg:flex-1">
                 <canvas baseChart [data]="macroChartData()" [type]="'bar'" [options]="optionsBar" [plugins]="plugins!"
+                    (chartClick)="selectArchetypeFromChart($event)"
                     class="lg:absolute lg:inset-0">
                 </canvas>
             </div>
