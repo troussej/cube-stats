@@ -97,7 +97,7 @@ export class ArchetypeStats {
 
 
     const dataSet = {
-      labels: _.map(data, 'archetype'),
+      labels: data.map(item => item.archetype.replaceAll('_', ' ')),
       occurences: _.map(data, 'occurences'),
       winrates: _.map(data, 'winrate'),
     };

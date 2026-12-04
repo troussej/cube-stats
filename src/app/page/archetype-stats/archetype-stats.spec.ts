@@ -30,6 +30,21 @@ describe('ArchetypeStats', () => {
     expect(component.extractArchetypes('WU Aggro/control COMBO/Midrange reanimator')).toEqual(['Reanimator']);
   });
 
+  it('displays spaces in chart labels without splitting or changing the underlying tags', () => {
+    component.config.archetypes.macro.push('show_and_tell');
+    component.draftService.drafts.set([
+      new DraftSession('recent', new Date(), [
+        new DraftPlayer('Alice', 'WU show and tell draw 7', '', 2, 1, 0),
+      ]),
+    ]);
+
+    expect(component.macroArchetypesData().archetypes).toEqual({ Show_and_tell: { wins: 2, matches: 3 } });
+    expect(component.archetypesData().archetypes).toEqual({ Draw_7: { wins: 2, matches: 3 } });
+    expect(component.macroChartData().labels).toEqual(['Show and tell']);
+    expect(component.chartData().labels).toEqual(['Draw 7']);
+    expect(component.chartData().datasets[0].data).toEqual([3]);
+  });
+
   it('charts macro archetypes with the same date filter and match-based winrate as themes', () => {
     component.draftService.drafts.set([
       new DraftSession('recent', new Date(), [
