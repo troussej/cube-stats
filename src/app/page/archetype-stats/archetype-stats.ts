@@ -12,6 +12,8 @@ import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { BaseChartDirective } from 'ng2-charts';
 
+type ArchetypeTotals = { archetypes: Record<string, { wins: number; matches: number }>; total: number };
+
 @Component({
   imports: [CardModule, SelectButtonModule, BaseChartDirective, FormsModule, ToggleSwitchModule],
   selector: 'app-archetype-stats',
@@ -33,16 +35,18 @@ export class ArchetypeStats {
 
   public cutoffDate = moment().add(-1 * this.config.nbMoisActif, 'months');
 
-  public archetypesData = computed(() => {
+  public archetypesData = computed(() => this.getArchetypesData(deck => this.extractArchetypes(deck)));
+  public macroArchetypesData = computed(() => this.getArchetypesData(deck => this.extractMacroArchetypes(deck)));
 
-    const res: { archetypes: { [type: string]: { wins: 0, matches: 0 } }, total: number } = { archetypes: {}, total: 0 };
+  private getArchetypesData(extract: (deck: string) => string[]): ArchetypeTotals {
+    const res: ArchetypeTotals = { archetypes: {}, total: 0 };
 
     return _.chain(this.draftService.drafts())
       .filter(d => !this.actif() || moment(d.date).isAfter(this.cutoffDate))
       .flatMap(d => d.players)
 
       .map(p => ({
-        archetypes: this.extractArchetypes(p.deck),
+        archetypes: extract(p.deck),
         wins: p.wins,
         matches: p.wins + p.losses + p.draws,
       }))
@@ -59,10 +63,22 @@ export class ArchetypeStats {
       }, res)
       .value()
 
-  });
+  }
 
   extractArchetypes(deckName: string): string[] {
+    return this.extractDeckTags(deckName)
+      .filter(archetype => !this.config.archetypes.macro.includes(archetype))
+      .map(_.capitalize);
+  }
 
+  private extractMacroArchetypes(deckName: string): string[] {
+    const archetypes = this.extractDeckTags(deckName)
+      .filter(archetype => this.config.archetypes.macro.includes(archetype))
+      .map(_.capitalize);
+    return archetypes.length > 0 ? archetypes : ['Autres'];
+  }
+
+  private extractDeckTags(deckName: string): string[] {
     const match = this.config.deckNameRegex.exec(deckName);
     const description = match ? match[3] : '';
     return _.chain([description])
@@ -73,13 +89,15 @@ export class ArchetypeStats {
       .flatMap(s => _.split(s, '/'))
       .map(_.trim)
       .filter(archetype => !this.config.archetypes.reject.includes(archetype.toLowerCase()))
-      .map(_.capitalize)
+      .map(archetype => archetype.toLowerCase())
       .value();
   }
 
-  public chartData = computed(() => {
+  public chartData = computed(() => this.getChartData(this.archetypesData()));
+  public macroChartData = computed(() => this.getChartData(this.macroArchetypesData()));
 
-    const data = _.chain(this.archetypesData().archetypes)
+  private getChartData(totals: ArchetypeTotals) {
+    const data = _.chain(totals.archetypes)
       .map((d, archetype) => ({
         archetype,
         occurences: d.matches,
@@ -95,7 +113,7 @@ export class ArchetypeStats {
       winrates: _.map(data, 'winrate'),
     };
     return this.buildBarChartData(dataSet);
-  });
+  }
 
   public buildBarChartData(dataSet: { labels: string[], occurences: number[], winrates: number[] }) {
 
@@ -130,7 +148,7 @@ export class ArchetypeStats {
   public optionsBar: ChartConfiguration['options'] = {
 
     responsive: true,
-    maintainAspectRatio: true,
+    maintainAspectRatio: false,
     borderColor: '#18181b',
 
     plugins: {

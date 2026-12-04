@@ -18,6 +18,7 @@ export class ConfigService {
                 matches: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSTGX1dGSR79rGFwMxCH2KD94PaHLif8fW-rG5WmOls9nMEm1eSpu6iamFSbTU6z8TPGh51xzmCt1tJ/pub?gid=1483125036&single=true&output=csv",
             },
             archetypes: {
+                macro: ['aggro', 'control', 'combo', 'midrange'],
                 mapping: {
                     'draw 7': 'draw_7',
                     'show and tell': 'show_and_tell'
