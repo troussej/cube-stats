@@ -21,11 +21,13 @@ import { FieldsetModule } from 'primeng/fieldset';
 import { TableModule } from 'primeng/table';
 import { DeckTag } from 'app/component/deck-tag/deck-tag';
 import { Times } from '@primeicons/angular';
+import { ColorComboStats } from 'app/component/color-combo-stats/color-combo-stats';
+import { TabsModule } from 'primeng/tabs';
 
 type ArchetypeTotals = { archetypes: Record<string, { drafts: number; wins: number; matches: number }>; total: number };
 
 @Component({
-  imports: [CardModule, SelectButtonModule, BaseChartDirective, FormsModule, ToggleSwitchModule, Settings, ButtonModule, DatePipe, RouterLink, FieldsetModule, TableModule, DeckTag, Times],
+  imports: [CardModule, SelectButtonModule, BaseChartDirective, FormsModule, ToggleSwitchModule, Settings, ButtonModule, DatePipe, RouterLink, FieldsetModule, TableModule, DeckTag, Times, ColorComboStats, TabsModule],
   selector: 'app-archetype-stats',
   styleUrl: './archetype-stats.css',
   templateUrl: './archetype-stats.html',
@@ -71,6 +73,8 @@ export class ArchetypeStats {
         deck.tags.archetypes.some(archetype => selectedArchetypes.includes(archetype)))
       .value();
   });
+
+  public readonly colorComboPlayers = computed(() => this.filteredDecks().map(deck => deck.player));
 
   public archetypesData = computed(() => this.getArchetypesData('themes'));
   public macroArchetypesData = computed(() => this.getArchetypesData('archetypes'));

@@ -35,19 +35,39 @@
 
     </div>
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-2">
-        <div class="min-w-0">
+        <div class="min-w-0 lg:flex lg:flex-col">
             <h2 class="text-xl font-bold text-center">Archétypes</h2>
-            <div class="relative h-80 sm:h-96">
-                <canvas baseChart [data]="macroChartData()" [type]="'bar'" [options]="optionsBar" [plugins]="plugins!">
+            <div class="relative h-80 sm:h-96 lg:h-auto lg:min-h-0 lg:flex-1">
+                <canvas baseChart [data]="macroChartData()" [type]="'bar'" [options]="optionsBar" [plugins]="plugins!"
+                    class="lg:absolute lg:inset-0">
                 </canvas>
             </div>
         </div>
         <div class="min-w-0 lg:col-span-2">
-            <h2 class="text-xl font-bold text-center">Thèmes</h2>
-            <div class="relative h-80 sm:h-96">
-                <canvas baseChart [data]="chartData()" [type]="'bar'" [options]="optionsBar" class="" [plugins]="plugins!">
-                </canvas>
-            </div>
+            <p-tabs value="themes" [lazy]="true">
+                <p-tablist>
+                    <p-tab value="themes">Thèmes</p-tab>
+                    <p-tab value="colors">Couleurs</p-tab>
+                </p-tablist>
+                <p-tabpanels>
+                    <p-tabpanel value="themes">
+                        <ng-template #content>
+                            <div class="relative h-80 sm:h-96">
+                                <canvas baseChart [data]="chartData()" [type]="'bar'" [options]="optionsBar" [plugins]="plugins!">
+                                </canvas>
+                            </div>
+                        </ng-template>
+                    </p-tabpanel>
+                    <p-tabpanel value="colors">
+                        <ng-template #content>
+                            <div class="h-80 sm:h-96">
+                                <app-color-combo-stats class="block h-full" [players]="colorComboPlayers()"
+                                    [sortOrder]="sortOrder()" [fillHeight]="true"></app-color-combo-stats>
+                            </div>
+                        </ng-template>
+                    </p-tabpanel>
+                </p-tabpanels>
+            </p-tabs>
         </div>
     </div>
 

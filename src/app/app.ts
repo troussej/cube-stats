@@ -36,14 +36,6 @@ export class App {
 
       },
       {
-        label: 'Stats couleurs',
-        icon: 'pi pi-chart-pie',
-        command: () => {
-          this.router.navigate(['colors']);
-        }
-
-      },
-      {
         label: 'Archétypes',
         icon: 'pi pi-chart-bar',
         command: () => {

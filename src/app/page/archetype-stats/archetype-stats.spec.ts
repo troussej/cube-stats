@@ -3,10 +3,12 @@ import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { PlayerPicker } from 'app/component/player-picker/player-picker';
 import { Settings } from 'app/component/settings/settings';
+import { ColorComboStats } from 'app/component/color-combo-stats/color-combo-stats';
 import { extractDeckArchetypes } from 'app/model/deck-archetypes';
 import { DraftPlayer, DraftSession } from 'app/model/model';
 import moment from 'moment';
 import { Fieldset } from 'primeng/fieldset';
+import { vi } from 'vitest';
 import { ArchetypeStats } from './archetype-stats';
 
 describe('ArchetypeStats', () => {
@@ -14,6 +16,13 @@ describe('ArchetypeStats', () => {
   let fixture: ComponentFixture<ArchetypeStats>;
 
   beforeEach(async () => {
+    if (typeof ResizeObserver === 'undefined') {
+      vi.stubGlobal('ResizeObserver', class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      });
+    }
     await TestBed.configureTestingModule({
       imports: [ArchetypeStats],
       providers: [provideRouter([])],
@@ -25,6 +34,8 @@ describe('ArchetypeStats', () => {
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
+
+  afterEach(() => vi.unstubAllGlobals());
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -158,6 +169,69 @@ describe('ArchetypeStats', () => {
     component.settings.players.set([]);
     expect(Object.keys(component.macroArchetypesData().archetypes)).toEqual(['Aggro', 'Control', 'Combo', 'Midrange']);
     expect(Object.keys(component.archetypesData().archetypes)).toEqual(['Storm', 'Reanimator', 'Tokens', 'Lands']);
+  });
+
+  it('applies year, recent-month, player and archetype filters to the color-combo chart', () => {
+    const year = component.currentYear;
+    component.cutoffDate = moment(new Date(year, 4, 1));
+    component.actif.set(true);
+    component.draftService.drafts.set([
+      new DraftSession('recent', new Date(year, 6, 1), [
+        new DraftPlayer('Alice', 'WU aggro', '', 2, 1, 0),
+        new DraftPlayer('Bob', 'BR control', '', 1, 1, 0),
+      ]),
+      new DraftSession('earlier', new Date(year, 2, 1), [
+        new DraftPlayer('Alice', 'UG combo', '', 1, 0, 0),
+      ]),
+      new DraftSession('previous', new Date(year - 1, 11, 1), [
+        new DraftPlayer('Alice', 'RG midrange', '', 0, 1, 0),
+      ]),
+    ]);
+    fixture.detectChanges();
+    const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]');
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(fixture.nativeElement.querySelector('p-tabpanel[value="themes"] h2')).toBeNull();
+    expect(fixture.debugElement.query(By.directive(ColorComboStats))).toBeNull();
+    tabs[1].click();
+    fixture.detectChanges();
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    expect(fixture.nativeElement.querySelector('app-color-combo-stats h2')).toBeNull();
+    const colorChart = fixture.debugElement.query(By.directive(ColorComboStats)).componentInstance as ColorComboStats;
+    expect(colorChart.chartData().labels).toEqual(['WU', 'BR']);
+    component.sortOrder.set('winrate');
+    fixture.detectChanges();
+    expect(colorChart.chartData().labels).toEqual(['BR', 'WU']);
+    component.sortOrder.set('drafts');
+    fixture.detectChanges();
+
+    component.settings.players.set(['Alice']);
+    fixture.detectChanges();
+    expect(colorChart.chartData().labels).toEqual(['WU']);
+    component.actif.set(false);
+    fixture.detectChanges();
+    expect(colorChart.chartData().labels).toEqual(['WU', 'UG']);
+
+    component.actif.set(true);
+    component.settings.year.set(year - 1);
+    fixture.detectChanges();
+    expect(colorChart.chartData().labels).toEqual(['RG']);
+
+    component.settings.year.set(null);
+    component.settings.players.set([]);
+    component.selectedArchetypes.set(['Aggro']);
+    fixture.detectChanges();
+    expect(colorChart.chartData().labels).toEqual(['WU']);
+    tabs[0].click();
+    fixture.detectChanges();
+    tabs[1].click();
+    fixture.detectChanges();
+    expect(colorChart.chartData().labels).toEqual(['WU']);
+    component.selectedArchetypes.set(['Aggro', 'Control']);
+    fixture.detectChanges();
+    expect(colorChart.chartData().labels).toEqual(['WU', 'BR']);
+    component.selectedArchetypes.set([]);
+    fixture.detectChanges();
+    expect(colorChart.chartData().labels).toEqual(['WU', 'BR', 'UG', 'RG']);
   });
 
   it('filters decks by any selected archetype, including unclassified decks', () => {
