@@ -8,6 +8,11 @@
             [attr.aria-pressed]="selectedArchetypes().includes(archetype)"
             (click)="toggleArchetype(archetype)">{{ archetype.replaceAll('_', ' ') }}</button>
         }
+        <button pButton type="button" severity="secondary" size="small" [text]="true" [rounded]="true"
+            aria-label="Effacer les filtres d'archétypes" [disabled]="selectedArchetypes().length === 0"
+            (click)="selectedArchetypes.set([])">
+            <svg data-p-icon="times"></svg>
+        </button>
     </fieldset>
     <!-- <p-panel header="Stats couleurs">
         <ng-content #body> -->

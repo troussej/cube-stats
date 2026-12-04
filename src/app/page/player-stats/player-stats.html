@@ -27,7 +27,7 @@
                     </ng-template>
                     <ng-content #content>
                         <app-player-year-recap [player]="name" [year]="selection.year()"></app-player-year-recap>
-                        <p-fieldset legend="Parties" [toggleable]="true" [collapsed]="true">
+                        <p-fieldset legend="Matches" [toggleable]="true" [collapsed]="true">
                             <p-table [value]="draftPlayers()[name]" size="small" [sortField]="'date'" [sortOrder]="-1">
                                 <ng-template #header>
                                     <tr>

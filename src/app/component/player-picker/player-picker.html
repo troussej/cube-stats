@@ -1,5 +1,5 @@
 <div class="">
-    <p-select #playerSelect class="w-full" [options]="playersService.players()" [(ngModel)]="names" placeholder="Selectionnez..."
+    <p-select #playerSelect class="w-full" [options]="playersService.players()" [(ngModel)]="names" placeholder="Selectionnez des joueur·euses"
         [filter]="true" [multiple]="true" [showClear]="true">
         <ng-template #selectedItem>
             <div class="flex flex-wrap gap-1">

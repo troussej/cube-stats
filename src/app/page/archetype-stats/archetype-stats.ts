@@ -20,11 +20,12 @@ import { ButtonModule } from 'primeng/button';
 import { FieldsetModule } from 'primeng/fieldset';
 import { TableModule } from 'primeng/table';
 import { DeckTag } from 'app/component/deck-tag/deck-tag';
+import { Times } from '@primeicons/angular';
 
 type ArchetypeTotals = { archetypes: Record<string, { wins: number; matches: number }>; total: number };
 
 @Component({
-  imports: [CardModule, SelectButtonModule, BaseChartDirective, FormsModule, ToggleSwitchModule, Settings, ButtonModule, DatePipe, RouterLink, FieldsetModule, TableModule, DeckTag],
+  imports: [CardModule, SelectButtonModule, BaseChartDirective, FormsModule, ToggleSwitchModule, Settings, ButtonModule, DatePipe, RouterLink, FieldsetModule, TableModule, DeckTag, Times],
   selector: 'app-archetype-stats',
   styleUrl: './archetype-stats.css',
   templateUrl: './archetype-stats.html',
@@ -36,7 +37,7 @@ export class ArchetypeStats {
   public settings = inject(SettingsService);
   public readonly currentYear = new Date().getFullYear();
   public readonly archetypeOptions = [...this.config.archetypes.macro.map(_.capitalize), 'Autres'];
-  public readonly selectedArchetypes = signal([...this.archetypeOptions]);
+  public readonly selectedArchetypes = signal<string[]>([]);
 
   public sortOrder = model<'winrate' | 'occurences'>('occurences');
   public actif = model<boolean>(true);
@@ -66,7 +67,8 @@ export class ArchetypeStats {
         wins: player.wins,
         matches: player.wins + player.losses + player.draws,
       }))
-      .filter(deck => deck.tags.archetypes.some(archetype => selectedArchetypes.includes(archetype)))
+      .filter(deck => selectedArchetypes.length === 0 ||
+        deck.tags.archetypes.some(archetype => selectedArchetypes.includes(archetype)))
       .value();
   });
 
@@ -86,7 +88,7 @@ export class ArchetypeStats {
     return _.chain(this.filteredDecks())
       .reduce((acc, curr) => {
         curr.tags[kind].forEach(archetype => {
-          if (kind === 'archetypes' && !selectedArchetypes.includes(archetype)) {
+          if (kind === 'archetypes' && selectedArchetypes.length > 0 && !selectedArchetypes.includes(archetype)) {
             return;
           }
           if (!acc.archetypes[archetype]) {

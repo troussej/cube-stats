@@ -36,7 +36,6 @@ describe('ArchetypeStats', () => {
 
   it('displays spaces in chart labels without splitting or changing the underlying tags', () => {
     component.config.archetypes.macro.push('show_and_tell');
-    component.selectedArchetypes.update(selected => [...selected, 'Show_and_tell']);
     component.draftService.drafts.set([
       new DraftSession('recent', new Date(), [
         new DraftPlayer('Alice', 'WU show and tell draw 7', '', 2, 1, 0),
@@ -163,27 +162,57 @@ describe('ArchetypeStats', () => {
     expect(component.archetypesData().archetypes['Reanimator']).toEqual({ wins: 1, matches: 2 });
     expect(component.macroArchetypesData().archetypes['Aggro']).toEqual({ wins: 3, matches: 5 });
     expect(component.macroChartData().labels).toContain('Aggro');
-    component.selectedArchetypes.set([]);
-    expect(component.archetypesData().archetypes).toEqual({});
-    expect(component.macroArchetypesData().archetypes).toEqual({});
+    component.selectedArchetypes.set(['Control']);
+    component.toggleArchetype('Control');
+    expect(component.selectedArchetypes()).toEqual([]);
+    expect(component.filteredDecks()).toHaveLength(4);
+    expect(component.macroArchetypesData().archetypes['Combo']).toEqual({ wins: 1, matches: 1 });
+    expect(component.archetypesData().archetypes['Storm']).toEqual({ wins: 3, matches: 4 });
   });
 
   it('toggles archetype filters using pressed buttons', () => {
+    component.draftService.drafts.set([
+      new DraftSession('recent', new Date(), [
+        new DraftPlayer('Alice', 'WU aggro storm', '', 2, 1, 0),
+        new DraftPlayer('Bob', 'UG combo tokens', '', 1, 0, 0),
+      ]),
+    ]);
     fixture.detectChanges();
-    const buttons = fixture.nativeElement.querySelectorAll('fieldset[aria-labelledby="archetype-filter-label"] button');
+    const buttons = fixture.nativeElement.querySelectorAll('fieldset[aria-labelledby="archetype-filter-label"] button[aria-pressed]');
+    const clearButton: HTMLButtonElement = fixture.nativeElement.querySelector('button[aria-label="Effacer les filtres d\'archétypes"]');
     expect(buttons.length).toBe(5);
     expect(buttons[0].textContent.trim()).toBe('Aggro');
-    expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
-
-    buttons[0].click();
-    fixture.detectChanges();
-    expect(buttons[0].getAttribute('aria-pressed')).toBe('false');
-    expect(component.selectedArchetypes()).not.toContain('Aggro');
+    expect(Array.from(buttons, button => (button as Element).getAttribute('aria-pressed')))
+      .toEqual(['false', 'false', 'false', 'false', 'false']);
+    expect(component.selectedArchetypes()).toEqual([]);
+    expect(clearButton.disabled).toBe(true);
+    expect(component.filteredDecks()).toHaveLength(2);
+    expect(component.macroChartData().labels).toContain('Combo');
 
     buttons[0].click();
     fixture.detectChanges();
     expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
     expect(component.selectedArchetypes()).toContain('Aggro');
+    expect(component.selectedArchetypes()).toEqual(['Aggro']);
+    expect(component.filteredDecks()).toHaveLength(1);
+    expect(component.macroChartData().labels).toEqual(['Aggro']);
+    expect(clearButton.disabled).toBe(false);
+
+    clearButton.click();
+    fixture.detectChanges();
+    expect(component.selectedArchetypes()).toEqual([]);
+    expect(clearButton.disabled).toBe(true);
+    expect(component.filteredDecks()).toHaveLength(2);
+    expect(component.macroChartData().labels).toContain('Combo');
+    expect(Array.from(buttons, button => (button as Element).getAttribute('aria-pressed')))
+      .toEqual(['false', 'false', 'false', 'false', 'false']);
+
+    buttons[0].click();
+    fixture.detectChanges();
+    buttons[0].click();
+    fixture.detectChanges();
+    expect(component.selectedArchetypes()).toEqual([]);
+    expect(component.filteredDecks()).toHaveLength(2);
   });
 
   it('displays the filtered decks in a collapsed fieldset and updates the table with the filters', () => {
