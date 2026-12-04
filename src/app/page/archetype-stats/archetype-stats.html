@@ -1,12 +1,14 @@
 <div class="m-4 h-full">
-
+    <app-settings class="block mb-1" [autoOpenWhenEmpty]="false"></app-settings>
     <!-- <p-panel header="Stats couleurs">
         <ng-content #body> -->
-    <div class="flex justify-left  gap-4 text-sm">
-        <label for="switch">Parties des {{config.nbMoisActif}} derniers mois</label>
-        <p-toggleswitch [(ngModel)]="actif" [size]="'small'" [className]="'p-toggleswitch-sm'"></p-toggleswitch>
+    @if (settings.year() === currentYear) {
+    <div class="flex justify-left gap-4 text-sm mb-1">
+        <label for="archetype-recent-switch">Parties des {{config.nbMoisActif}} derniers mois</label>
+        <p-toggleswitch inputId="archetype-recent-switch" [(ngModel)]="actif" [size]="'small'" [className]="'p-toggleswitch-sm'"></p-toggleswitch>
 
     </div>
+    }
 
     <div class="lg:col-span-6 flex content-center gap-4 text-sm">
 

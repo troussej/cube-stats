@@ -12,11 +12,13 @@ import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { BaseChartDirective } from 'ng2-charts';
 import { extractDeckArchetypes } from 'app/model/deck-archetypes';
+import { Settings } from 'app/component/settings/settings';
+import { SettingsService } from 'app/service/settings.service';
 
 type ArchetypeTotals = { archetypes: Record<string, { wins: number; matches: number }>; total: number };
 
 @Component({
-  imports: [CardModule, SelectButtonModule, BaseChartDirective, FormsModule, ToggleSwitchModule],
+  imports: [CardModule, SelectButtonModule, BaseChartDirective, FormsModule, ToggleSwitchModule, Settings],
   selector: 'app-archetype-stats',
   styleUrl: './archetype-stats.css',
   templateUrl: './archetype-stats.html',
@@ -25,6 +27,8 @@ export class ArchetypeStats {
 
   public draftService = inject(DraftService);
   public config = inject(ConfigService).config;
+  public settings = inject(SettingsService);
+  public readonly currentYear = new Date().getFullYear();
 
   public sortOrder = model<'winrate' | 'occurences'>('occurences');
   public actif = model<boolean>(true);
@@ -41,11 +45,15 @@ export class ArchetypeStats {
 
   private getArchetypesData(extract: (deck: string) => string[]): ArchetypeTotals {
     const res: ArchetypeTotals = { archetypes: {}, total: 0 };
+    const year = this.settings.year();
+    const players = this.settings.players();
+    const useCutoff = year === this.currentYear && this.actif();
 
     return _.chain(this.draftService.drafts())
-      .filter(d => !this.actif() || moment(d.date).isAfter(this.cutoffDate))
+      .filter(d => (year === null || moment(d.date).year() === year) &&
+        (!useCutoff || moment(d.date).isAfter(this.cutoffDate)))
       .flatMap(d => d.players)
-
+      .filter(p => players.length === 0 || players.includes(p.name))
       .map(p => ({
         archetypes: extract(p.deck),
         wins: p.wins,

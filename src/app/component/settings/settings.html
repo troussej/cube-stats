@@ -7,6 +7,7 @@
         </p-select>
     </div>
     <div class="flex-1">
-        <app-player-picker [names]="selection.players()" (namesChange)="changePlayers($event)"></app-player-picker>
+        <app-player-picker [names]="selection.players()" [autoOpenWhenEmpty]="autoOpenWhenEmpty()"
+            (namesChange)="changePlayers($event)"></app-player-picker>
     </div>
 </div>

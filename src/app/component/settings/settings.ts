@@ -1,4 +1,4 @@
-import { Component, computed, inject, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PlayerPicker } from 'app/component/player-picker/player-picker';
 import { DraftService } from 'app/service/drafts.service';
@@ -13,6 +13,7 @@ import { SelectModule } from 'primeng/select';
 })
 export class Settings {
   readonly selection = inject(SettingsService);
+  readonly autoOpenWhenEmpty = input(true);
   readonly playersChange = output<string[]>();
   private readonly draftsService = inject(DraftService);
 
