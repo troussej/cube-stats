@@ -27,7 +27,7 @@ export class ConfigService {
                 reject: ['na', 'xxx', '']
             },
             colors: {
-                W: '#ffdf20',
+                W: '#f5f1e6',
                 U: '#53eafd',
                 B: '#c4b4ff',
                 R: '#ffa2a2',

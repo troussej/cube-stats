@@ -2,7 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { extractColorInfo } from 'app/model/deck-colors';
 import { DraftPlayer } from 'app/model/model';
 import { ConfigService } from 'app/service/config.service';
-import { ChartConfiguration } from 'chart.js';
+import { ChartConfiguration, ScriptableContext } from 'chart.js';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import _ from 'lodash';
 import { BaseChartDirective } from 'ng2-charts';
@@ -36,6 +36,7 @@ export class ColorComboStats {
 
     const data = _.sortBy([...totals.entries()].map(([key, total]) => ({
       combo: this.config.colorOrder[key as keyof typeof this.config.colorOrder] || key,
+      colors: key.toUpperCase(),
       drafts: total.drafts,
       winrate: total.matches > 0 ? Math.round(total.wins / total.matches * 100) : 0,
     })), this.sortOrder());
@@ -46,7 +47,25 @@ export class ColorComboStats {
         {
           label: 'Drafts',
           data: data.map(item => item.drafts),
-          backgroundColor: Object.values(this.config.colors),
+          backgroundColor: (context: ScriptableContext<'bar'>) => {
+            const colors = data[context.dataIndex]?.colors;
+            if (!colors || colors.length >= 3) {
+              return '#D4AF37';
+            }
+
+            const first = this.config.colors[colors[0] as keyof typeof this.config.colors];
+            if (colors.length === 1 || !context.chart.chartArea) {
+              return first;
+            }
+
+            const scale = context.chart.scales['y'];
+            const gradient = context.chart.ctx.createLinearGradient(
+              0, scale.getPixelForValue(0), 0, scale.getPixelForValue(data[context.dataIndex].drafts),
+            );
+            gradient.addColorStop(0, first);
+            gradient.addColorStop(1, this.config.colors[colors[1] as keyof typeof this.config.colors]);
+            return gradient;
+          },
           borderRadius: 5,
           yAxisID: 'y',
         },

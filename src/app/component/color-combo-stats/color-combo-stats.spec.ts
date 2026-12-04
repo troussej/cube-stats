@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DraftPlayer } from 'app/model/model';
+import { Chart, ScriptableContext } from 'chart.js';
+import { vi } from 'vitest';
 import { ColorComboStats } from './color-combo-stats';
 
 describe('ColorComboStats', () => {
@@ -36,5 +38,48 @@ describe('ColorComboStats', () => {
     expect(fixture.componentInstance.options()?.maintainAspectRatio).toBe(true);
     fixture.componentRef.setInput('fillHeight', true);
     expect(fixture.componentInstance.options()?.maintainAspectRatio).toBe(false);
+  });
+
+  it('colors each draft bar by its combination after sorting', () => {
+    fixture.componentRef.setInput('players', [
+      new DraftPlayer('Alice', 'W aggro', '', 2, 0, 0),
+      new DraftPlayer('Bob', 'BR control', '', 1, 1, 0),
+      new DraftPlayer('Charlie', 'WUB combo', '', 0, 1, 0),
+      new DraftPlayer('Dana', 'WUBRG combo', '', 0, 1, 0),
+      new DraftPlayer('Eve', 'U control', '', 1, 0, 0),
+      new DraftPlayer('Frank', 'B control', '', 1, 0, 0),
+      new DraftPlayer('Grace', 'R aggro', '', 1, 0, 0),
+      new DraftPlayer('Henry', 'G aggro', '', 1, 0, 0),
+    ]);
+
+    const component = fixture.componentInstance;
+    const addColorStop = vi.fn();
+    const gradient: CanvasGradient = { addColorStop };
+    const createLinearGradient = vi.fn(() => gradient);
+    const chart: Chart<'bar'> = Object.create(Chart.prototype);
+    Object.assign(chart, {
+      chartArea: { top: 0, bottom: 100, left: 0, right: 100, width: 100, height: 100 },
+      ctx: { createLinearGradient },
+      scales: { y: { getPixelForValue: (value: number) => 100 - value * 10 } },
+    });
+    const context = (index: number) => ({ dataIndex: index, chart }) as ScriptableContext<'bar'>;
+
+    for (const order of ['drafts', 'winrate']) {
+      fixture.componentRef.setInput('sortOrder', order);
+      const data = component.chartData();
+      const color = data.datasets[0].backgroundColor;
+      if (typeof color !== 'function') {
+        throw new Error('Expected a scriptable draft bar color');
+      }
+      for (const singleColor of ['W', 'U', 'B', 'R', 'G'] as const) {
+        expect(color(context(data.labels.indexOf(singleColor)))).toBe(component.config.colors[singleColor]);
+      }
+      expect(color(context(data.labels.indexOf('BR')))).toBe(gradient);
+      expect(createLinearGradient).toHaveBeenLastCalledWith(0, 100, 0, 90);
+      expect(addColorStop).toHaveBeenCalledWith(0, component.config.colors.B);
+      expect(addColorStop).toHaveBeenCalledWith(1, component.config.colors.R);
+      expect(color(context(data.labels.indexOf('WUB')))).toBe('#D4AF37');
+      expect(color(context(data.labels.indexOf('WUBRG')))).toBe('#D4AF37');
+    }
   });
 });
