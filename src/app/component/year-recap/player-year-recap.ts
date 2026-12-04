@@ -3,6 +3,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DeckTag } from 'app/component/deck-tag/deck-tag';
 import { DraftSession, Match } from 'app/model/model';
+import { extractDeckArchetypes } from 'app/model/deck-archetypes';
 import { ConfigService } from 'app/service/config.service';
 import { DraftService } from 'app/service/drafts.service';
 import { PlayerService } from 'app/service/players.service';
@@ -15,6 +16,7 @@ type PlayerMatchOutcome = { opponent: string; won: boolean; drawn: boolean };
 type OpponentStat = { name: string; matchesPlayed: number; winRate: number };
 type DeckColorTotals = { draftsPlayed: number; matchesPlayed: number; wins: number };
 type DeckColorStat = { colors: string; draftsPlayed: number; matchesPlayed: number; winRate: number };
+type ArchetypeStat = { name: string; draftsPlayed: number; matchesPlayed: number; winRate: number };
 
 @Component({
   imports: [DatePipe, DeckTag, RouterLink, DividerModule],
@@ -35,6 +37,7 @@ export class PlayerYearRecap {
     const matches = this.getPlayerMatches(player, year);
     const results = this.getMatchResults(player, matches);
     const deckColorStats = this.getDeckColorStats(player, year, drafts);
+    const archetypeStats = this.getArchetypeStats(player, year, drafts);
 
     return {
       draftsAttended: this.getDraftsAttended(player, year, drafts),
@@ -45,6 +48,8 @@ export class PlayerYearRecap {
       mostPlayedOpponents: this.getMostPlayedOpponents(player, matches),
       bestDeckColors: deckColorStats.best,
       mostDraftedDeckColors: deckColorStats.mostDrafted,
+      bestArchetypes: archetypeStats.archetypes,
+      bestThemes: archetypeStats.themes,
       ...this.getEloStats(player, year, drafts),
     };
   }
@@ -186,6 +191,55 @@ export class PlayerYearRecap {
         .slice(0, 3)
         .map(toDeckColorStat),
     };
+  }
+
+  private getArchetypeStats(player: string, year: number | null, drafts: DraftSession[]) {
+    const archetypes = new Map<string, DeckColorTotals>();
+    const themes = new Map<string, DeckColorTotals>();
+
+    for (const draft of drafts) {
+      if (!this.isInSelectedYear(draft.date, year)) {
+        continue;
+      }
+
+      const draftPlayer = draft.players.find(draftPlayer => draftPlayer.name === player);
+      if (!draftPlayer) {
+        continue;
+      }
+
+      const matchesPlayed = draftPlayer.wins + draftPlayer.losses + draftPlayer.draws;
+      if (matchesPlayed === 0) {
+        continue;
+      }
+
+      const tags = extractDeckArchetypes(draftPlayer.deck, this.config);
+      for (const [totals, names] of [[archetypes, tags.archetypes], [themes, tags.themes]] as const) {
+        for (const name of new Set(names)) {
+          const result = totals.get(name) ?? { draftsPlayed: 0, matchesPlayed: 0, wins: 0 };
+          result.draftsPlayed++;
+          result.matchesPlayed += matchesPlayed;
+          result.wins += draftPlayer.wins;
+          totals.set(name, result);
+        }
+      }
+    }
+
+    const topThree = (totals: Map<string, DeckColorTotals>): ArchetypeStat[] =>
+      [...totals.entries()]
+        .sort(([leftName, left], [rightName, right]) =>
+          right.wins / right.matchesPlayed - left.wins / left.matchesPlayed ||
+          right.matchesPlayed - left.matchesPlayed ||
+          leftName.localeCompare(rightName)
+        )
+        .slice(0, 3)
+        .map(([name, stats]) => ({
+          name,
+          draftsPlayed: stats.draftsPlayed,
+          matchesPlayed: stats.matchesPlayed,
+          winRate: Math.round(stats.wins / stats.matchesPlayed * 100),
+        }));
+
+    return { archetypes: topThree(archetypes), themes: topThree(themes) };
   }
 
   private getPlayerMatchOutcome(player: string, match: Match): PlayerMatchOutcome {

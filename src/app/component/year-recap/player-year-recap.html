@@ -80,7 +80,7 @@
                         {{ opponent.name }}
                     </a>
                     <span class="text-sm text-gray-600">
-                        {{ opponent.matchesPlayed }} matches · {{ opponent.winRate }}% de victoires
+                        {{ opponent.matchesPlayed }} matches · {{ opponent.winRate }}% de victoire
                     </span>
                 </div>
                 }
@@ -124,6 +124,42 @@
             } @else {
             <dd class="text-2xl font-bold">—</dd>
             }
+        </div>
+        <p-divider />
+        <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-4">
+            <div class="text-center">
+                <dt class="text-gray-600 mb-2">Meilleurs archétypes</dt>
+                @if (stats.bestArchetypes.length > 0) {
+                <dd class="grid grid-cols-3 gap-2">
+                    @for (archetype of stats.bestArchetypes; track archetype.name) {
+                    <div class="min-w-0">
+                        <div class="font-bold">{{ archetype.name }}</div>
+                        <div class="text-sm text-gray-600">{{ archetype.draftsPlayed }} drafts · {{ archetype.winRate }}% de victoire</div>
+                    </div>
+                    }
+                </dd>
+                } @else {
+                <dd class="text-2xl font-bold">—</dd>
+                }
+            </div>
+            <div class="hidden sm:flex">
+                <p-divider layout="vertical" />
+            </div>
+            <div class="text-center">
+                <dt class="text-gray-600 mb-2">Meilleurs thèmes</dt>
+                @if (stats.bestThemes.length > 0) {
+                <dd class="grid grid-cols-3 gap-2">
+                    @for (theme of stats.bestThemes; track theme.name) {
+                    <div class="min-w-0">
+                        <div class="font-bold">{{ theme.name }}</div>
+                        <div class="text-sm text-gray-600">{{ theme.draftsPlayed }} drafts · {{ theme.winRate }}% de victoire</div>
+                    </div>
+                    }
+                </dd>
+                } @else {
+                <dd class="text-2xl font-bold">—</dd>
+                }
+            </div>
         </div>
     </dl>
 </section>

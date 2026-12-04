@@ -11,6 +11,7 @@ import moment from 'moment';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { BaseChartDirective } from 'ng2-charts';
+import { extractDeckArchetypes } from 'app/model/deck-archetypes';
 
 type ArchetypeTotals = { archetypes: Record<string, { wins: number; matches: number }>; total: number };
 
@@ -66,31 +67,11 @@ export class ArchetypeStats {
   }
 
   extractArchetypes(deckName: string): string[] {
-    return this.extractDeckTags(deckName)
-      .filter(archetype => !this.config.archetypes.macro.includes(archetype))
-      .map(_.capitalize);
+    return extractDeckArchetypes(deckName, this.config).themes;
   }
 
   private extractMacroArchetypes(deckName: string): string[] {
-    const archetypes = this.extractDeckTags(deckName)
-      .filter(archetype => this.config.archetypes.macro.includes(archetype))
-      .map(_.capitalize);
-    return archetypes.length > 0 ? archetypes : ['Autres'];
-  }
-
-  private extractDeckTags(deckName: string): string[] {
-    const match = this.config.deckNameRegex.exec(deckName);
-    const description = match ? match[3] : '';
-    return _.chain([description])
-      .map(_.lowerCase)
-      .map(d => { return _.reduce(this.config.archetypes.mapping, (acc, value, key) => acc.replaceAll(key, value), d) }
-      )
-      .split(' ')
-      .flatMap(s => _.split(s, '/'))
-      .map(_.trim)
-      .filter(archetype => !this.config.archetypes.reject.includes(archetype.toLowerCase()))
-      .map(archetype => archetype.toLowerCase())
-      .value();
+    return extractDeckArchetypes(deckName, this.config).archetypes;
   }
 
   public chartData = computed(() => this.getChartData(this.archetypesData()));

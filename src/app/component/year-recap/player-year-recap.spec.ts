@@ -105,6 +105,8 @@ describe('PlayerYearRecap', () => {
         { colors: 'UG', draftsPlayed: 1, matchesPlayed: 2, winRate: 50 },
         { colors: 'BR', draftsPlayed: 1, matchesPlayed: 2, winRate: 0 },
       ],
+      bestArchetypes: [{ name: 'Autres', draftsPlayed: 5, matchesPlayed: 11, winRate: 27 }],
+      bestThemes: [],
       bestEloGap: {
         gap: 60,
         startDraftId: 'current',
@@ -134,5 +136,48 @@ describe('PlayerYearRecap', () => {
       },
       peakElo: 2000,
     });
+  });
+
+  it('ranks the top three archetypes and themes by match winrate for the selected player and year', () => {
+    const year = new Date().getFullYear();
+    TestBed.inject(DraftService).drafts.set([
+      new DraftSession('one', new Date(year, 1, 1), [
+        new DraftPlayer('Alice', 'WU Aggro/reanimator reanimator', '', 2, 1, 0),
+        new DraftPlayer('Bob', 'WU combo storm', '', 3, 0, 0),
+      ]),
+      new DraftSession('two', new Date(year, 2, 1), [
+        new DraftPlayer('Alice', 'BR control draw 7', '', 2, 0, 0),
+      ]),
+      new DraftSession('three', new Date(year, 3, 1), [
+        new DraftPlayer('Alice', 'UG combo storm', '', 1, 1, 0),
+      ]),
+      new DraftSession('four', new Date(year, 4, 1), [
+        new DraftPlayer('Alice', 'RG midrange tokens', '', 0, 2, 0),
+      ]),
+      new DraftSession('empty', new Date(year, 5, 1), [
+        new DraftPlayer('Alice', 'WU aggro storm', '', 0, 0, 0),
+      ]),
+      new DraftSession('previous', new Date(year - 1, 1, 1), [
+        new DraftPlayer('Alice', 'WU combo storm', '', 2, 0, 0),
+      ]),
+    ]);
+
+    expect(fixture.componentInstance.selectedYearStats()).toMatchObject({
+      bestArchetypes: [
+        { name: 'Control', draftsPlayed: 1, matchesPlayed: 2, winRate: 100 },
+        { name: 'Aggro', draftsPlayed: 1, matchesPlayed: 3, winRate: 67 },
+        { name: 'Combo', draftsPlayed: 1, matchesPlayed: 2, winRate: 50 },
+      ],
+      bestThemes: [
+        { name: 'Draw_7', draftsPlayed: 1, matchesPlayed: 2, winRate: 100 },
+        { name: 'Reanimator', draftsPlayed: 1, matchesPlayed: 3, winRate: 67 },
+        { name: 'Storm', draftsPlayed: 1, matchesPlayed: 2, winRate: 50 },
+      ],
+    });
+
+    fixture.componentRef.setInput('year', null);
+    expect(fixture.componentInstance.selectedYearStats().bestArchetypes).toContainEqual(
+      { name: 'Combo', draftsPlayed: 2, matchesPlayed: 4, winRate: 75 },
+    );
   });
 });
