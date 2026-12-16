@@ -6,7 +6,7 @@ import { ConfigService } from 'app/service/config.service';
 import { ImgPopover } from '../img-popover/img-popover';
 
 
-const SYMBOLS_RGX = /[WUBRG()]+/i
+const SYMBOLS_RGX = /^[WUBRG()]+/i
 
 @Component({
   imports: [Debug, TagModule, ImgPopover],
