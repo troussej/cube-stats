@@ -12,7 +12,8 @@ import { BestChangeOneMatchPodium } from './best-change-one-match-podium';
 import { BestChangeOneDraftPodium } from './best-change-one-draft-podium';
 import { MaxDraftAttendancePodium } from './max-draft-attendance-podium';
 import { BestWinratePodium } from './best-winrate-podium';
-import { BestWinrateGamesPodium } from './best-winrate-games-podium';
+import { AverageEloPodium } from './average-elo-podium';
+
 import _ from 'lodash';
 import moment from 'moment';
 
@@ -28,7 +29,7 @@ import moment from 'moment';
     BestChangeOneDraftPodium,
     MaxDraftAttendancePodium,
     BestWinratePodium,
-    BestWinrateGamesPodium,
+    AverageEloPodium,
   ],
   selector: 'app-year-recap',
   styleUrl: './year-recap.css',

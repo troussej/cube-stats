@@ -48,6 +48,14 @@ export class PlayerService {
             .value();
     }
 
+    public getElos(player: string, startDate: moment.Moment, endDate: moment.Moment): PlayerEloChange[] {
+        return _.chain(this.playersElo())
+            .filter({ player })
+            .filter(pe => moment(pe.match.date).isAfter(startDate) && moment(pe.match.date).isBefore(endDate))
+            .sortBy(pe => pe.match.date)
+            .value();
+    }
+
     public getMaxElo(player: string, startDate: Date, endDate: Date): PlayerEloChange | null {
         return _.chain(this.playersElo())
             .filter({ player })
