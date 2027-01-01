@@ -1,5 +1,8 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { DraftSession } from 'app/model/model';
 import { ConfigService } from './config.service';
+import { DraftService } from './drafts.service';
 import { YearDateRangeService } from './year-date-range.service';
 
 describe('YearDateRangeService', () => {
@@ -7,7 +10,19 @@ describe('YearDateRangeService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ConfigService, YearDateRangeService],
+      providers: [
+        ConfigService,
+        YearDateRangeService,
+        {
+          provide: DraftService,
+          useValue: {
+            drafts: signal<DraftSession[]>([
+              new DraftSession('later', new Date(2026, 3, 10), []),
+              new DraftSession('first', new Date(2020, 4, 20), []),
+            ]),
+          },
+        },
+      ],
     });
     service = TestBed.inject(YearDateRangeService);
     vi.useFakeTimers();
@@ -40,5 +55,25 @@ describe('YearDateRangeService', () => {
       startDate: new Date(2026, 5, 30, 23, 59, 59, 999),
       endDate: new Date(2026, 11, 31, 23, 59, 59, 999),
     });
+  });
+
+  it('uses the first draft as the all-time start and applies the active cutoff when enabled', () => {
+    const now = new Date(2027, 8, 15, 12);
+    expect(service.getRange(null, true)).toEqual({
+      startDate: new Date(2027, 2, 15, 12),
+      endDate: now,
+    });
+    expect(service.getRange(null, false)).toEqual({
+      startDate: new Date(2020, 4, 20),
+      endDate: now,
+    });
+  });
+
+  it('includes dates from the first draft through the range end', () => {
+    const range = service.getRange(null, false);
+
+    expect(service.includesDate(new Date(1900, 0, 1), range)).toBe(false);
+    expect(service.includesDate(new Date(2020, 4, 20), range)).toBe(true);
+    expect(service.includesDate(new Date(2027, 8, 16), range)).toBe(false);
   });
 });

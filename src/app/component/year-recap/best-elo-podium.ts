@@ -14,11 +14,12 @@ export class BestEloPodium {
   public playersService = inject(PlayerService);
   public yearDateRange = inject(YearDateRangeService);
 
-  public year = input.required<number>();
+  public year = input.required<number | null>();
   public actif = input(true);
 
   public podiumData = computed<PodiumData[]>(() => {
-    const { startDate, endDate } = this.yearDateRange.getRange(this.year(), this.actif());
+    const range = this.yearDateRange.getRange(this.year(), this.actif());
+    const { startDate, endDate } = range;
     const activePlayers = this.playersService.playersActifs(startDate, endDate);
 
     return _.chain(activePlayers)
@@ -27,7 +28,7 @@ export class BestEloPodium {
         lastElo: _.chain(this.playersService.playersElo())
           .filter(change =>
             change.player === player &&
-            moment(change.match.date).isBetween(startDate, endDate, null, '[]')
+            this.yearDateRange.includesDate(change.match.date, range)
           )
           .sortBy(change => change.match.date)
           .last()

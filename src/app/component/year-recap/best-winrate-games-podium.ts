@@ -4,7 +4,6 @@ import { PlayerService } from 'app/service/players.service';
 import { YearDateRangeService } from 'app/service/year-date-range.service';
 import { Podium, PodiumData } from '../chart/podium/podium';
 import _ from 'lodash';
-import moment from 'moment';
 
 @Component({
   selector: 'app-best-winrate-games-podium',
@@ -16,15 +15,16 @@ export class BestWinrateGamesPodium {
   public playersService = inject(PlayerService);
   public yearDateRange = inject(YearDateRangeService);
 
-  public year = input.required<number>();
+  public year = input.required<number | null>();
   public actif = input(true);
 
   public podiumData = computed<PodiumData[]>(() => {
-    const { startDate, endDate } = this.yearDateRange.getRange(this.year(), this.actif());
+    const range = this.yearDateRange.getRange(this.year(), this.actif());
+    const { startDate, endDate } = range;
     const activePlayers = new Set(this.playersService.playersActifs(startDate, endDate));
 
     return _.chain(this.draftsService.matches())
-      .filter(match => moment(match.date).isBetween(startDate, endDate, null, '[]'))
+      .filter(match => this.yearDateRange.includesDate(match.date, range))
       .flatMap(match => {
         const gamesPlayed = match.score1 + match.score2;
         return [

@@ -47,7 +47,7 @@ export class YearRecap {
   public yearDateRange = inject(YearDateRangeService);
   public config = inject(ConfigService).config;
 
-  public year = model.required<number>();
+  public year = model.required<number | null>();
   public actif = model<boolean>(true);
 
   public availableYears = computed(() => {
@@ -57,9 +57,12 @@ export class YearRecap {
       new Date().getFullYear(),
     ]);
 
-    return [...years]
-      .sort((left, right) => right - left)
-      .map(year => ({ label: String(year), value: year }));
+    return [
+      { label: 'All-time', value: null },
+      ...[...years]
+        .sort((left, right) => right - left)
+        .map(year => ({ label: String(year), value: year })),
+    ];
   });
 
   public selectedDateRange = computed(() =>
@@ -67,14 +70,14 @@ export class YearRecap {
   );
 
   public yearStats = computed<{ playerCount: number; draftCount: number; matchCount: number; gameCount: number; boosterCount: number }>(() => {
-    const { startDate, endDate } = this.selectedDateRange();
-
+    const range = this.selectedDateRange();
+    const { startDate, endDate } = range;
     const draftsInYear = _.filter(this.draftsService.drafts(), draft =>
-      moment(draft.date).isBetween(startDate, endDate, null, '[]')
+      this.yearDateRange.includesDate(draft.date, range)
     );
 
     const matchesInYear = _.filter(this.draftsService.matches(), match =>
-      moment(match.date).isBetween(startDate, endDate, null, '[]')
+      this.yearDateRange.includesDate(match.date, range)
     );
 
     const playersInYear = this.playersService.playersActifs(startDate, endDate);

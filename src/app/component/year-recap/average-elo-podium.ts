@@ -14,11 +14,12 @@ export class AverageEloPodium {
   public playersService = inject(PlayerService);
   public yearDateRange = inject(YearDateRangeService);
 
-  public year = input.required<number>();
+  public year = input.required<number | null>();
   public actif = input(true);
 
   public podiumData = computed<PodiumData[]>(() => {
-    const { startDate, endDate } = this.yearDateRange.getRange(this.year(), this.actif());
+    const range = this.yearDateRange.getRange(this.year(), this.actif());
+    const { startDate, endDate } = range;
     const activePlayers = this.playersService.playersActifs(startDate, endDate);
 
     return _.chain(activePlayers)

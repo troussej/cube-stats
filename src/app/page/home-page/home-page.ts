@@ -28,7 +28,7 @@ export class HomePage {
   public draftsStoreService = inject(DraftService);
   public config = inject(ConfigService).config;
 
-  public currentYear = new Date().getFullYear();
+  public currentYear: number | null = new Date().getFullYear();
   public draftOptions = computed(() => {
     return _.chain(this.draftsStoreService.drafts())
       .orderBy(['date'], ['desc'])

@@ -13,7 +13,7 @@ export class BestChangeOneMatchPodium {
   public playersService = inject(PlayerService);
   public yearDateRange = inject(YearDateRangeService);
 
-  public year = input.required<number>();
+  public year = input.required<number | null>();
   public actif = input(true);
 
   public podiumData = computed<PodiumData[]>(() => {

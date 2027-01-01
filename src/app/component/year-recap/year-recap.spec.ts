@@ -26,7 +26,9 @@ describe('YearRecap', () => {
         {
           provide: DraftService,
           useValue: {
-            drafts: signal<DraftSession[]>([]),
+            drafts: signal<DraftSession[]>([
+              new DraftSession('first', previousYearDate, []),
+            ]),
             matches: signal<Match[]>([
               new Match(1, 'Alice', 'Bob', 2, 1, recentDate, 'current'),
               new Match(2, 'Alice', 'Bob', 2, 0, recentDate, 'current'),
@@ -65,6 +67,7 @@ describe('YearRecap', () => {
   it('offers available years and updates the recap when a year is selected', () => {
     const component = fixture.componentInstance;
     expect(component.availableYears()).toEqual([
+      { label: 'All-time', value: null },
       { label: String(new Date().getFullYear()), value: new Date().getFullYear() },
       { label: String(new Date().getFullYear() - 1), value: new Date().getFullYear() - 1 },
     ]);
@@ -75,5 +78,9 @@ describe('YearRecap', () => {
 
     component.actif.set(false);
     expect(component.yearStats().matchCount).toBe(1);
+
+    fixture.debugElement.query(By.directive(Select)).triggerEventHandler('ngModelChange', null);
+    expect(component.year()).toBeNull();
+    expect(component.yearStats().matchCount).toBe(3);
   });
 });
