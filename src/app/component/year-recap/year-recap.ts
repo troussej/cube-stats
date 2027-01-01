@@ -58,7 +58,7 @@ export class YearRecap {
     ]);
 
     return [
-      { label: 'All-time', value: null },
+      { label: 'Tout les temps', value: null },
       ...[...years]
         .sort((left, right) => right - left)
         .map(year => ({ label: String(year), value: year })),

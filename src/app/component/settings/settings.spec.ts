@@ -40,7 +40,7 @@ describe('Settings', () => {
     const selection = TestBed.inject(SettingsService);
     expect(selection.year()).toBe(currentYear);
     expect(fixture.componentInstance.availableYears()).toEqual([
-      { label: 'All-time', value: null },
+      { label: 'Tout les temps', value: null },
       { label: String(currentYear), value: currentYear },
       { label: String(currentYear - 1), value: currentYear - 1 },
     ]);

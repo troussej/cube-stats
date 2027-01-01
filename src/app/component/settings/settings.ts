@@ -24,7 +24,7 @@ export class Settings {
     ])].sort((a, b) => b - a);
 
     return [
-      { label: 'All-time', value: null },
+      { label: 'Tout les temps', value: null },
       ...years.map(year => ({ label: String(year), value: year })),
     ];
   });

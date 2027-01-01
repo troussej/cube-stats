@@ -67,7 +67,7 @@ describe('YearRecap', () => {
   it('offers available years and updates the recap when a year is selected', () => {
     const component = fixture.componentInstance;
     expect(component.availableYears()).toEqual([
-      { label: 'All-time', value: null },
+      { label: 'Tout les temps', value: null },
       { label: String(new Date().getFullYear()), value: new Date().getFullYear() },
       { label: String(new Date().getFullYear() - 1), value: new Date().getFullYear() - 1 },
     ]);

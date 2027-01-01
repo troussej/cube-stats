@@ -1,10 +1,10 @@
-<p-fieldset class="" [legend]="'Stats ' + (year() ?? 'All-time')" toggleable="true">
+<p-fieldset class="" [legend]="'Stats ' + (year() ?? 'Tout les temps')" toggleable="true">
     <div class="flex flex-wrap items-center justify-start gap-2 mb-4">
         <div class="flex items-center gap-2">
             <label id="year-recap-year-label" for="year-recap-year">Année</label>
-            <p-select inputId="year-recap-year" ariaLabelledBy="year-recap-year-label"
-                [options]="availableYears()" optionLabel="label" optionValue="value" [ngModel]="year()"
-                (ngModelChange)="year.set($event)" class="w-28">
+            <p-select inputId="year-recap-year" ariaLabelledBy="year-recap-year-label" [options]="availableYears()"
+                optionLabel="label" optionValue="value" [ngModel]="year()" (ngModelChange)="year.set($event)"
+                class="w-28">
             </p-select>
         </div>
         <span class="whitespace-nowrap text-sm text-gray-600">
