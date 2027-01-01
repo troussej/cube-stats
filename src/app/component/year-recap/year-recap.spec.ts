@@ -1,10 +1,12 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { DraftSession, Match } from 'app/model/model';
 import { ConfigService } from 'app/service/config.service';
 import { DraftService } from 'app/service/drafts.service';
 import { PlayerService } from 'app/service/players.service';
+import { Select } from 'primeng/select';
 import { YearRecap } from './year-recap';
 
 describe('YearRecap', () => {
@@ -46,5 +48,17 @@ describe('YearRecap', () => {
       gameCount: 5,
       boosterCount: 0,
     });
+  });
+
+  it('offers available years and updates the recap when a year is selected', () => {
+    const component = fixture.componentInstance;
+    expect(component.availableYears()).toEqual([
+      { label: String(new Date().getFullYear()), value: new Date().getFullYear() },
+      { label: String(new Date().getFullYear() - 1), value: new Date().getFullYear() - 1 },
+    ]);
+
+    fixture.debugElement.query(By.directive(Select)).triggerEventHandler('ngModelChange', new Date().getFullYear() - 1);
+    expect(component.year()).toBe(new Date().getFullYear() - 1);
+    expect(component.yearStats().matchCount).toBe(1);
   });
 });

@@ -1,10 +1,11 @@
-import { Component, computed, inject, input, model } from '@angular/core';
+import { Component, computed, inject, model } from '@angular/core';
 import { ConfigService } from 'app/service/config.service';
 import { DraftService } from 'app/service/drafts.service';
 import { PlayerService } from 'app/service/players.service';
 import { FieldsetModule } from 'primeng/fieldset';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { FormsModule } from '@angular/forms';
+import { SelectModule } from 'primeng/select';
 import { BestEloPodium } from './best-elo-podium';
 import { MaxEloPodium } from './max-elo-podium';
 import { EloGapPodium } from './elo-gap-podium';
@@ -22,6 +23,7 @@ import moment from 'moment';
     FieldsetModule,
     ToggleSwitchModule,
     FormsModule,
+    SelectModule,
     BestEloPodium,
     MaxEloPodium,
     EloGapPodium,
@@ -41,8 +43,20 @@ export class YearRecap {
   public playersService = inject(PlayerService);
   public config = inject(ConfigService).config;
 
-  public year = input.required<number>();
+  public year = model.required<number>();
   public actif = model<boolean>(true);
+
+  public availableYears = computed(() => {
+    const years = new Set([
+      ...this.draftsService.drafts().map(draft => moment(draft.date).year()),
+      ...this.draftsService.matches().map(match => moment(match.date).year()),
+      new Date().getFullYear(),
+    ]);
+
+    return [...years]
+      .sort((left, right) => right - left)
+      .map(year => ({ label: String(year), value: year }));
+  });
 
   public yearStats = computed<{ playerCount: number; draftCount: number; matchCount: number; gameCount: number; boosterCount: number }>(() => {
     const startYear = moment().year(this.year()).startOf('year');

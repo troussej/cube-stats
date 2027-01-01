@@ -1,4 +1,13 @@
 <p-fieldset class="" [legend]="'Stats ' + year()" toggleable="true">
+    <div class="flex justify-start mb-4">
+        <div class="flex items-center gap-2">
+            <label id="year-recap-year-label" for="year-recap-year">Année</label>
+            <p-select inputId="year-recap-year" ariaLabelledBy="year-recap-year-label"
+                [options]="availableYears()" optionLabel="label" optionValue="value" [ngModel]="year()"
+                (ngModelChange)="year.set($event)" class="w-28">
+            </p-select>
+        </div>
+    </div>
     <div class="grid sm:grid-cols-2 md:grid-cols-5 gap-2 mb-4 pb-4 border-b">
         <div class="text-center">
             <div class="text-3xl font-bold">{{ yearStats().playerCount }}</div>
