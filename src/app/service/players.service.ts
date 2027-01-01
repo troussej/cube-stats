@@ -142,14 +142,12 @@ export class PlayerService {
             .filter(pe => moment(pe.match.date).isBetween(startDate, endDate, null, '[]'))
             .groupBy(pe => pe.match.draftId)
             .map((group, draftId) => {
-                const min = _.minBy(group, pe => pe.oldElo)?.oldElo;
-                const max = _.maxBy(group, pe => pe.elo)?.elo;
-                return (max ?? 0) - (min ?? 0);
+                const eloDebut = _.minBy(group, pe => pe.match.round)?.oldElo;
+                const eloDFin = _.maxBy(group, pe => pe.match.round)?.elo;
+                return (eloDFin ?? 0) - (eloDebut ?? 0);
             })
             .compact()
-            .sort()
-            //  .sortBy(pe => pe.elo - pe.oldElo)
-            .last()
+            .max()
             .value();
     }
 
