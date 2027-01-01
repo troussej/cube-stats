@@ -66,6 +66,7 @@ describe('YearRecap', () => {
 
   it('offers available years and updates the recap when a year is selected', () => {
     const component = fixture.componentInstance;
+    const playersActifs = vi.spyOn(component.playersService, 'playersActifs');
     expect(component.availableYears()).toEqual([
       { label: 'Tout les temps', value: null },
       { label: String(new Date().getFullYear()), value: new Date().getFullYear() },
@@ -74,10 +75,15 @@ describe('YearRecap', () => {
 
     fixture.debugElement.query(By.directive(Select)).triggerEventHandler('ngModelChange', new Date().getFullYear() - 1);
     expect(component.year()).toBe(new Date().getFullYear() - 1);
-    expect(component.yearStats().matchCount).toBe(0);
+    expect(component.yearStats().matchCount).toBe(1);
+    expect(playersActifs).toHaveBeenLastCalledWith(
+      component.selectedDateRange().activeStartDate,
+      component.selectedDateRange().endDate
+    );
 
     component.actif.set(false);
     expect(component.yearStats().matchCount).toBe(1);
+    expect(component.selectedDateRange().activeStartDate).toEqual(component.selectedDateRange().startDate);
 
     fixture.debugElement.query(By.directive(Select)).triggerEventHandler('ngModelChange', null);
     expect(component.year()).toBeNull();

@@ -19,8 +19,8 @@ export class AverageEloPodium {
 
   public podiumData = computed<PodiumData[]>(() => {
     const range = this.yearDateRange.getRange(this.year(), this.actif());
-    const { startDate, endDate } = range;
-    const activePlayers = this.playersService.playersActifs(startDate, endDate);
+    const { startDate, activeStartDate, endDate } = range;
+    const activePlayers = this.playersService.playersActifs(activeStartDate, endDate);
 
     return _.chain(activePlayers)
       .map(player => ({ player, elos: this.playersService.getElos(player, moment(startDate), moment(endDate)) }))

@@ -20,8 +20,8 @@ export class BestWinrateGamesPodium {
 
   public podiumData = computed<PodiumData[]>(() => {
     const range = this.yearDateRange.getRange(this.year(), this.actif());
-    const { startDate, endDate } = range;
-    const activePlayers = new Set(this.playersService.playersActifs(startDate, endDate));
+    const { activeStartDate, endDate } = range;
+    const activePlayers = new Set(this.playersService.playersActifs(activeStartDate, endDate));
 
     return _.chain(this.draftsService.matches())
       .filter(match => this.yearDateRange.includesDate(match.date, range))

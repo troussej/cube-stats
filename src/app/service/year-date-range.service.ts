@@ -5,6 +5,7 @@ import moment from 'moment';
 
 export type YearDateRange = {
   startDate: Date;
+  activeStartDate: Date;
   endDate: Date;
 };
 
@@ -21,12 +22,13 @@ export class YearDateRangeService {
     const yearEnd = year === null ? now : moment([year]).endOf('year');
     const endDate = moment.min(yearEnd, now);
     const activeWindowStart = endDate.clone().subtract(this.config.nbMoisActif, 'months');
-    const startDate = useActiveWindow
+    const activeStartDate = useActiveWindow
       ? moment.max(yearStart, activeWindowStart)
       : yearStart;
 
     return {
-      startDate: startDate.toDate(),
+      startDate: yearStart.toDate(),
+      activeStartDate: activeStartDate.toDate(),
       endDate: endDate.toDate(),
     };
   }

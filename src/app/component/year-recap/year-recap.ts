@@ -80,7 +80,7 @@ export class YearRecap {
       this.yearDateRange.includesDate(match.date, range)
     );
 
-    const playersInYear = this.playersService.playersActifs(startDate, endDate);
+    const playersInYear = this.playersService.playersActifs(range.activeStartDate, endDate);
 
     const boosterCount = _.chain(draftsInYear)
       .map(draft => draft.players.length * 3)

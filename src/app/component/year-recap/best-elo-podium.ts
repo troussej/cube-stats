@@ -19,8 +19,8 @@ export class BestEloPodium {
 
   public podiumData = computed<PodiumData[]>(() => {
     const range = this.yearDateRange.getRange(this.year(), this.actif());
-    const { startDate, endDate } = range;
-    const activePlayers = this.playersService.playersActifs(startDate, endDate);
+    const { activeStartDate, endDate } = range;
+    const activePlayers = this.playersService.playersActifs(activeStartDate, endDate);
 
     return _.chain(activePlayers)
       .map(player => ({

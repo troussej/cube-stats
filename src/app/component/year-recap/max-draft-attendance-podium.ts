@@ -22,12 +22,12 @@ export class MaxDraftAttendancePodium {
 
   public podiumData = computed<PodiumData[]>(() => {
     const range = this.yearDateRange.getRange(this.year(), this.actif());
-    const { startDate, endDate } = range;
+    const { activeStartDate, endDate } = range;
     const draftsInYear = _.filter(this.draftsService.drafts(), draft =>
       this.yearDateRange.includesDate(draft.date, range)
     );
 
-    const activePlayers = new Set(this.playersService.playersActifs(startDate, endDate));
+    const activePlayers = new Set(this.playersService.playersActifs(activeStartDate, endDate));
 
     return _.chain(draftsInYear)
       .flatMap(draft => draft.players.map(p => p.name))

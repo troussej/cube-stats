@@ -17,8 +17,8 @@ export class BestChangeOneMatchPodium {
   public actif = input(true);
 
   public podiumData = computed<PodiumData[]>(() => {
-    const { startDate, endDate } = this.yearDateRange.getRange(this.year(), this.actif());
-    const activePlayers = this.playersService.playersActifs(startDate, endDate);
+    const { startDate, activeStartDate, endDate } = this.yearDateRange.getRange(this.year(), this.actif());
+    const activePlayers = this.playersService.playersActifs(activeStartDate, endDate);
 
     return _.chain(activePlayers)
       .map(player => ({ player, bestChange: this.playersService.getBestChangeOneMatch(player, startDate, endDate) }))
