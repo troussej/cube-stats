@@ -11,7 +11,7 @@ describe('BestWinrateGamesPodium', () => {
   let fixture: ComponentFixture<BestWinrateGamesPodium>;
 
   beforeEach(async () => {
-    const year = new Date().getFullYear();
+    const year = new Date().getFullYear() - 1;
 
     await TestBed.configureTestingModule({
       imports: [BestWinrateGamesPodium],
@@ -40,6 +40,7 @@ describe('BestWinrateGamesPodium', () => {
 
     fixture = TestBed.createComponent(BestWinrateGamesPodium);
     fixture.componentRef.setInput('year', year);
+    fixture.componentRef.setInput('actif', false);
     await fixture.whenStable();
   });
 

@@ -1,7 +1,9 @@
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, model } from '@angular/core';
 import { ConfigService } from 'app/service/config.service';
 import { DraftService } from 'app/service/drafts.service';
 import { PlayerService } from 'app/service/players.service';
+import { YearDateRangeService } from 'app/service/year-date-range.service';
 import { FieldsetModule } from 'primeng/fieldset';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { FormsModule } from '@angular/forms';
@@ -20,6 +22,7 @@ import moment from 'moment';
 
 @Component({
   imports: [
+    DatePipe,
     FieldsetModule,
     ToggleSwitchModule,
     FormsModule,
@@ -41,6 +44,7 @@ export class YearRecap {
 
   public draftsService = inject(DraftService);
   public playersService = inject(PlayerService);
+  public yearDateRange = inject(YearDateRangeService);
   public config = inject(ConfigService).config;
 
   public year = model.required<number>();
@@ -58,22 +62,22 @@ export class YearRecap {
       .map(year => ({ label: String(year), value: year }));
   });
 
+  public selectedDateRange = computed(() =>
+    this.yearDateRange.getRange(this.year(), this.actif())
+  );
+
   public yearStats = computed<{ playerCount: number; draftCount: number; matchCount: number; gameCount: number; boosterCount: number }>(() => {
-    const startYear = moment().year(this.year()).startOf('year');
-    const endYear = moment().year(this.year()).endOf('year');
-    const cutoffDate = this.actif()
-      ? moment().add(-1 * this.config.nbMoisActif, 'months')
-      : startYear;
+    const { startDate, endDate } = this.selectedDateRange();
 
     const draftsInYear = _.filter(this.draftsService.drafts(), draft =>
-      moment(draft.date).isBetween(startYear, endYear, null, '[]')
+      moment(draft.date).isBetween(startDate, endDate, null, '[]')
     );
 
     const matchesInYear = _.filter(this.draftsService.matches(), match =>
-      moment(match.date).isBetween(startYear, endYear, null, '[]')
+      moment(match.date).isBetween(startDate, endDate, null, '[]')
     );
 
-    const playersInYear = this.playersService.playersActifs(cutoffDate.toDate(), endYear.toDate());
+    const playersInYear = this.playersService.playersActifs(startDate, endDate);
 
     const boosterCount = _.chain(draftsInYear)
       .map(draft => draft.players.length * 3)

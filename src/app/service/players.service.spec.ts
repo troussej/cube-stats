@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Match, PlayerEloChange } from 'app/model/model';
 import { ConfigService } from './config.service';
 import { PlayerService } from './players.service';
+import moment from 'moment';
 
 describe('PlayerService', () => {
     let service: PlayerService;
@@ -36,5 +37,13 @@ describe('PlayerService', () => {
             startDraftId: 'draft-1',
             endDraftId: 'draft-2',
         });
+    });
+
+    it('includes Elo changes on the range boundaries', () => {
+        const boundaryDate = new Date(2026, 0, 1);
+        const match = new Match(1, 'Alice', 'Bob', 2, 1, boundaryDate, 'draft-1');
+        service.playersElo.set([new PlayerEloChange('Alice', 1400, 1200, match)]);
+
+        expect(service.getElos('Alice', moment(boundaryDate), moment(boundaryDate))).toHaveLength(1);
     });
 });

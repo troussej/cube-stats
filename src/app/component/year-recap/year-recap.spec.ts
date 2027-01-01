@@ -14,6 +14,8 @@ describe('YearRecap', () => {
 
   beforeEach(async () => {
     const year = new Date().getFullYear();
+    const recentDate = new Date(year, new Date().getMonth(), 1);
+    const previousYearDate = new Date(year - 1, 1, 1);
 
     await TestBed.configureTestingModule({
       imports: [YearRecap],
@@ -26,9 +28,9 @@ describe('YearRecap', () => {
           useValue: {
             drafts: signal<DraftSession[]>([]),
             matches: signal<Match[]>([
-              new Match(1, 'Alice', 'Bob', 2, 1, new Date(year, 1, 1), 'current'),
-              new Match(2, 'Alice', 'Bob', 2, 0, new Date(year, 1, 1), 'current'),
-              new Match(1, 'Alice', 'Bob', 2, 1, new Date(year - 1, 1, 1), 'previous'),
+              new Match(1, 'Alice', 'Bob', 2, 1, recentDate, 'current'),
+              new Match(2, 'Alice', 'Bob', 2, 0, recentDate, 'current'),
+              new Match(1, 'Alice', 'Bob', 2, 1, previousYearDate, 'previous'),
             ]),
           },
         },
@@ -50,6 +52,16 @@ describe('YearRecap', () => {
     });
   });
 
+  it('displays the active recap date range beside the year selector', () => {
+    const range = fixture.componentInstance.selectedDateRange();
+    const formatDate = (date: Date) =>
+      `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
+
+    expect(fixture.nativeElement.textContent).toContain(
+      `Période: ${formatDate(range.startDate)} – ${formatDate(range.endDate)}`
+    );
+  });
+
   it('offers available years and updates the recap when a year is selected', () => {
     const component = fixture.componentInstance;
     expect(component.availableYears()).toEqual([
@@ -59,6 +71,9 @@ describe('YearRecap', () => {
 
     fixture.debugElement.query(By.directive(Select)).triggerEventHandler('ngModelChange', new Date().getFullYear() - 1);
     expect(component.year()).toBe(new Date().getFullYear() - 1);
+    expect(component.yearStats().matchCount).toBe(0);
+
+    component.actif.set(false);
     expect(component.yearStats().matchCount).toBe(1);
   });
 });

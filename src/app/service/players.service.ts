@@ -51,7 +51,7 @@ export class PlayerService {
     public getElos(player: string, startDate: moment.Moment, endDate: moment.Moment): PlayerEloChange[] {
         return _.chain(this.playersElo())
             .filter({ player })
-            .filter(pe => moment(pe.match.date).isAfter(startDate) && moment(pe.match.date).isBefore(endDate))
+            .filter(pe => moment(pe.match.date).isBetween(startDate, endDate, null, '[]'))
             .sortBy(pe => pe.match.date)
             .value();
     }
